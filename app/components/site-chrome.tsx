@@ -1,10 +1,16 @@
-﻿"use client";
+﻿
+"use client";
 
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { instagramUrl } from "../data/site-content";
+import {
+  instagramUrl,
+  siteConfig,
+  whatsappUrl,
+  xUrl,
+} from "../data/site-content";
 
 function InstagramGlyph({ size = 18 }: { size?: number }) {
   return (
@@ -21,7 +27,47 @@ function InstagramGlyph({ size = 18 }: { size?: number }) {
     >
       <rect x="3" y="3" width="18" height="18" rx="5" />
       <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+      <circle
+        cx="17.5"
+        cy="6.5"
+        r="0.75"
+        fill="currentColor"
+        stroke="none"
+      />
+    </svg>
+  );
+}
+
+function WhatsAppGlyph({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.6a8.5 8.5 0 1 1 16.3-3.9Z" />
+      <path d="M9 8.5c.4 2.3 2.2 4.1 4.5 4.5" />
+      <path d="m9 8.5 1.2-.5M13.5 13l.5-1.2" />
+    </svg>
+  );
+}
+
+function XGlyph({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M18.9 2h3.3l-7.2 8.3L23.5 22h-6.4l-5-7.7L5.4 22H2.1l7.7-8.9L1.6 2h6.5l4.5 7.1L18.9 2Zm-1.1 18h1.8L7.4 3.9H5.5L17.8 20Z" />
     </svg>
   );
 }
@@ -40,9 +86,19 @@ export function SiteNav() {
     <>
       <header className="site-header">
         <div className="nav-shell">
-          <Link href="/" className="brand-lockup" aria-label="Sprout home" onClick={() => setMenuOpen(false)}>
-            <span className="brand-word">SPROUT<span className="brand-period">.</span></span>
-            <span className="brand-caption">ADVERTISING &amp; PROMOTIONS</span>
+          <Link
+            href="/"
+            className="brand-lockup"
+            aria-label="Sprout home"
+            onClick={() => setMenuOpen(false)}
+          >
+            <span className="brand-word">
+              {siteConfig.displayName}
+              <span className="brand-period">.</span>
+            </span>
+            <span className="brand-caption">
+              ADVERTISING &amp; PROMOTIONS
+            </span>
           </Link>
 
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -53,8 +109,13 @@ export function SiteNav() {
             ))}
           </nav>
 
-          <a className="nav-cta" href={instagramUrl} target="_blank" rel="noreferrer">
-            Let&apos;s talk <ArrowUpRight size={16} strokeWidth={2.2} />
+          <a
+            className="nav-cta"
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Talk to Sprout <ArrowUpRight size={16} strokeWidth={2.2} />
           </a>
 
           <button
@@ -86,12 +147,21 @@ export function SiteNav() {
                 transition={{ delay: index * 0.045 }}
               >
                 <Link href={link.href} onClick={() => setMenuOpen(false)}>
-                  <span>0{index + 1}</span>{link.label}<ArrowUpRight size={19} />
+                  <span>0{index + 1}</span>
+                  {link.label}
+                  <ArrowUpRight size={19} />
                 </Link>
               </motion.div>
             ))}
-            <a className="mobile-social" href={instagramUrl} target="_blank" rel="noreferrer">
-              <InstagramGlyph size={17} /> Follow Sprout on Instagram
+
+            <a
+              className="mobile-social"
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <InstagramGlyph size={17} />
+              Follow Sprout on Instagram
             </a>
           </motion.div>
         )}
@@ -104,21 +174,68 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="footer-top">
-        <Link href="/" className="brand-lockup brand-lockup--footer" aria-label="Sprout home">
-          <span className="brand-word">SPROUT<span className="brand-period">.</span></span>
-          <span className="brand-caption">ADVERTISING &amp; PROMOTIONS</span>
+        <Link
+          href="/"
+          className="brand-lockup brand-lockup--footer"
+          aria-label="Sprout home"
+        >
+          <span className="brand-word">
+            {siteConfig.displayName}
+            <span className="brand-period">.</span>
+          </span>
+          <span className="brand-caption">
+            ADVERTISING &amp; PROMOTIONS
+          </span>
         </Link>
-        <p>Big ideas deserve<br />to be seen.</p>
-        <a className="footer-social" href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Sprout on Instagram">
-          <InstagramGlyph size={20} />
-        </a>
+
+        <p>
+          Big ideas deserve
+          <br />
+          to be seen.
+        </p>
+
+        <div className="footer-socials">
+          <a
+            className="footer-social"
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Sprout on Instagram"
+          >
+            <InstagramGlyph size={19} />
+          </a>
+
+          <a
+            className="footer-social"
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Contact Sprout on WhatsApp"
+          >
+            <WhatsAppGlyph size={19} />
+          </a>
+
+          <a
+            className="footer-social"
+            href={xUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Sprout on X"
+          >
+            <XGlyph size={17} />
+          </a>
+        </div>
       </div>
+
       <div className="footer-bottom">
-        <span>&copy; 2026 Sprout. All rights reserved.</span>
-        <span>Lagos, Nigeria</span>
-        <Link href="/about">About Sprout <ArrowUpRight size={14} /></Link>
+        <span>
+          &copy; 2026 {siteConfig.name}. All rights reserved.
+        </span>
+        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+        <Link href="/about">
+          About Sprout <ArrowUpRight size={14} />
+        </Link>
       </div>
     </footer>
   );
 }
-

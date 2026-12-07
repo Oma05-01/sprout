@@ -1,3 +1,171 @@
+
+export const siteConfig = {
+  name: "Sprout PR",
+  displayName: "SPROUT",
+  descriptor: "360° MARKETING · ADVERTISING · BRAND EXPERIENCES",
+  tagline: "Big ideas deserve to be seen.",
+  email: "sproutpr.ng@gmail.com",
+  phoneDisplay: "+234 811 064 5434",
+  phoneE164: "2348110645434",
+};
+
+export const whatsappUrl =
+  `https://wa.me/${siteConfig.phoneE164}?text=${encodeURIComponent(
+    "Hello Sprout PR, I'd like to make an enquiry."
+  )}`;
+
+export const instagramUrl = "https://www.instagram.com/sproutpr_ng/";
+export const xUrl = "https://x.com/SPROUTng";
+
+export const websiteAddress = "";
+
+// Homepage service families
+
+export const serviceFamilies = [
+  {
+    number: "01",
+    title: "Outdoor & Transit Advertising",
+    tag: "OOH & TRANSIT",
+    description:
+      "Taking brands into public spaces through strategic outdoor placements and transit advertising.",
+    items: [
+      "Billboard advertising",
+      "BRT advertising",
+      "Outdoor advertising",
+      "Lamp-post advertising",
+      "Shuttle bus advertising",
+      "Keke full-body branding",
+      "Keke in-ads branding",
+    ],
+  },
+  {
+    number: "02",
+    title: "Digital & Direct Marketing",
+    tag: "DIGITAL",
+    description:
+      "Connecting brands with their audiences through digital channels and direct communication.",
+    items: [
+      "Digital marketing",
+      "SMS marketing",
+      "Email marketing",
+    ],
+  },
+  {
+    number: "03",
+    title: "Branding & Creative Services",
+    tag: "CREATIVE",
+    description:
+      "Building recognisable identities and creating visual communication that makes an impression.",
+    items: [
+      "Branding",
+      "Graphic design",
+      "Website design",
+    ],
+  },
+  {
+    number: "04",
+    title: "Promotions, PR & Integrated Marketing",
+    tag: "ENGAGEMENT",
+    description:
+      "Bringing brands closer to people through promotions, strategic communication and memorable experiences.",
+    items: [
+      "Influencer marketing",
+      "Promotions",
+      "Public relations",
+      "Traditional marketing",
+      "Brand activations",
+    ],
+  },
+];
+
+// Interactive portfolio categories
+
+export const campaignCategories = [
+  { id: "all", label: "All work" },
+  { id: "billboards", label: "Billboards & Street Furniture" },
+  { id: "transit", label: "Transit & Fleet" },
+  { id: "keke", label: "Keke Advertising" },
+  { id: "activations", label: "Digital & Activations" },
+];
+
+// Existing campaign photographs, organised for the new portfolio.
+// Additional projects can be added without changing the gallery component.
+
+export const campaigns = [
+  {
+    id: "rentall-shuttle",
+    title: "RentAll on the move",
+    categoryId: "transit",
+    category: "Transit & Fleet Advertising",
+    format: "Shuttle bus advertising",
+    location: "Lagos, Nigeria",
+    image: "/images/campaign-rentall-shuttle.jpg",
+    className: "campaign-card--wide",
+  },
+  {
+    id: "ile-iyan-keke",
+    title: "Ile-iyan by Pods",
+    categoryId: "keke",
+    category: "Keke Advertising",
+    format: "Keke brand activation",
+    location: "Lagos, Nigeria",
+    image: "/images/campaign-keke.jpg",
+    className: "",
+  },
+  {
+    id: "billboard-campaign",
+    title: "A message above the streets",
+    categoryId: "billboards",
+    category: "Billboards & Street Furniture",
+    format: "Billboard campaign",
+    location: "Outdoor advertising",
+    image: "/images/campaign-billboard.jpg",
+    className: "",
+  },
+  {
+    id: "chopbox-activation",
+    title: "ChopBox hits the streets",
+    categoryId: "keke",
+    category: "Keke Advertising",
+    format: "Keke brand activation",
+    location: "Ibadan, Nigeria",
+    image: "/images/campaign-chopbox.jpg",
+    className: "",
+  },
+  {
+    id: "lamp-post-campaign",
+    title: "Street-level visibility",
+    categoryId: "billboards",
+    category: "Billboards & Street Furniture",
+    format: "Lamp-post advertising",
+    location: "Outdoor advertising",
+    image: "/images/campaign-lamppost.jpg",
+    className: "",
+  },
+];
+
+// Brand directory.
+// Official logo files will be added as they are supplied or approved.
+
+export const brands = [
+  { id: "medplus", name: "Medplus" },
+  { id: "trionlife", name: "Trionlife" },
+  { id: "furex", name: "Furex" },
+  { id: "eazziride", name: "Eazziride" },
+  { id: "monica", name: "Monica.cash" },
+  { id: "abds", name: "Africa Blockchain, DeFi & Web3 Summit" },
+  { id: "betpawa", name: "betPawa" },
+  { id: "revive-active", name: "Revive Active" },
+  { id: "sky-park", name: "Sky Park & Gardens" },
+  { id: "rejuve", name: "Rejuve" },
+  { id: "lincride", name: "LincRide" },
+  { id: "lac", name: "LAC Nutrition for Life" },
+  { id: "carriage", name: "Carriage.NG" },
+];
+
+// Legacy services retained temporarily for the existing About page.
+// We'll reorganise these when we rebuild that page.
+
 export const services = [
   {
     number: "01",
@@ -42,37 +210,3 @@ export const services = [
     tag: "CAMPAIGNS",
   },
 ];
-
-export const campaigns = [
-  {
-    title: "RentAll on the move",
-    category: "Transit advertising",
-    location: "Lagos, Nigeria",
-    image: "/images/campaign-rentall-shuttle.jpg",
-    className: "campaign-card--wide",
-  },
-  {
-    title: "Ile-iyan by Pods",
-    category: "Keke activation",
-    location: "Lagos, Nigeria",
-    image: "/images/campaign-keke.jpg",
-    className: "",
-  },
-  {
-    title: "A message above the streets",
-    category: "Billboard campaign",
-    location: "Nigeria",
-    image: "/images/campaign-billboard.jpg",
-    className: "",
-  },
-  {
-    title: "ChopBox hits the streets",
-    category: "Brand activation",
-    location: "Ibadan, Nigeria",
-    image: "/images/campaign-chopbox.jpg",
-    className: "",
-  },
-];
-
-export const instagramUrl = "https://www.instagram.com/sproutpr_ng/";
-export const websiteAddress = "29B Kunsela Road, Lagos, Nigeria 100283";
