@@ -33,7 +33,7 @@ const rise = {
 // Official brand logos are still being collected.
 // These names are temporary text-based placeholders.
 
-const publicBrands = brands.filter((brand) => brand.id !== "betpawa");
+const publicBrands = brands;
 
 const tickerItems = [
   "OUTDOOR ADVERTISING",
