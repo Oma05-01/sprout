@@ -1,0 +1,124 @@
+
+import { z } from "zod";
+
+const slugSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug");
+
+const timestampFields = {
+  createdAt: z.date(),
+  updatedAt: z.date(),
+};
+
+export const campaignCategories = [
+  "billboards",
+  "transit",
+  "keke",
+  "activations",
+] as const;
+
+export const campaignStatuses = [
+  "draft",
+  "published",
+  "archived",
+] as const;
+
+export const CampaignSchema = z.object({
+  slug: slugSchema,
+  title: z.string().trim().min(1),
+  categoryId: z.enum(campaignCategories),
+  category: z.string().trim().min(1),
+  format: z.string().trim().min(1),
+  location: z.string().trim().min(1),
+  imageUrl: z.string().trim().min(1),
+  imagePublicId: z.string().nullable(),
+  imageAlt: z.string().trim().min(1),
+  layout: z.enum(["standard", "wide"]),
+  displayOrder: z.number().int().nonnegative(),
+  status: z.enum(campaignStatuses),
+  ...timestampFields,
+});
+
+export type CampaignDocument = z.infer<typeof CampaignSchema>;
+
+export const BrandSchema = z.object({
+  slug: slugSchema,
+  name: z.string().trim().min(1),
+  logoUrl: z.string().trim().min(1).nullable(),
+  logoPublicId: z.string().nullable(),
+  websiteUrl: z.string().url().nullable(),
+  status: z.enum(["draft", "published", "archived"]),
+  displayOrder: z.number().int().nonnegative(),
+  ...timestampFields,
+});
+
+export type BrandDocument = z.infer<typeof BrandSchema>;
+
+export const applicationStatuses = [
+  "new",
+  "reviewing",
+  "shortlisted",
+  "rejected",
+  "accepted",
+] as const;
+
+export const ApplicationSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  email: z.string().trim().toLowerCase().email(),
+  phone: z.string().trim().max(40).optional(),
+  roleInterest: z.string().trim().min(2).max(120),
+  message: z.string().trim().min(10).max(5000),
+  attachment: z
+    .object({
+      storageKey: z.string().trim().min(1),
+      originalFilename: z.string().trim().min(1),
+      contentType: z.string().trim().min(1),
+      sizeBytes: z.number().int().positive(),
+    })
+    .strict()
+    .optional(),
+  status: z.enum(applicationStatuses),
+  privacyConsentAt: z.date(),
+  submittedAt: z.date(),
+  ...timestampFields,
+});
+
+export type ApplicationDocument = z.infer<typeof ApplicationSchema>;
+
+export const AdminSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().toLowerCase().email(),
+  passwordHash: z.string().min(1),
+  role: z.enum(["owner", "admin", "editor"]),
+  isActive: z.boolean(),
+  lastLoginAt: z.date().nullable(),
+  ...timestampFields,
+});
+
+export type AdminDocument = z.infer<typeof AdminSchema>;
+
+export const SiteSettingsSchema = z.object({
+  key: z.literal("primary"),
+  site: z.object({
+    name: z.string().trim().min(1),
+    displayName: z.string().trim().min(1),
+    descriptor: z.string().trim().min(1),
+    tagline: z.string().trim().min(1),
+  }).strict(),
+  contact: z.object({
+    email: z.string().trim().toLowerCase().email(),
+    phoneDisplay: z.string().trim().min(1),
+    phoneE164: z.string().regex(/^\d+$/),
+    whatsappMessage: z.string().trim().min(1),
+  }).strict(),
+  social: z.object({
+    instagramUrl: z.string().url(),
+    xUrl: z.string().url(),
+  }).strict(),
+  content: z.record(z.string(), z.unknown()).optional(),
+  ...timestampFields,
+}).strict();
+
+export type SiteSettingsDocument = z.infer<typeof SiteSettingsSchema>;
