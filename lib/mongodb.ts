@@ -1,55 +1,35 @@
 
-import { setServers } from "node:dns";
 import { MongoClient, type Db } from "mongodb";
 
-// Local development DNS workaround.
-// Node's default resolver is refusing Atlas SRV lookups on this machine.
-if (process.env.NODE_ENV === "development") {
-  setServers(["1.1.1.1"]);
+const uri = process.env.MONGODB_URI;
+const databaseName = process.env.MONGODB_DB;
+
+if (!uri) {
+  throw new Error("Missing MONGODB_URI environment variable.");
+}
+
+if (!databaseName) {
+  throw new Error("Missing MONGODB_DB environment variable.");
 }
 
 const globalForMongo = globalThis as typeof globalThis & {
-  _sproutMongoClientPromise?: Promise<MongoClient>;
+  _sproutMongoClient?: MongoClient;
 };
 
-let localClientPromise: Promise<MongoClient> | undefined;
+const options = {
+  maxPoolSize: 10,
+  serverSelectionTimeoutMS: 10_000,
+};
 
-function getClientPromise(): Promise<MongoClient> {
-  const uri = process.env.MONGODB_URI;
+export const mongoClient =
+  process.env.NODE_ENV === "development"
+    ? (globalForMongo._sproutMongoClient ??=
+        new MongoClient(uri, options))
+    : new MongoClient(uri, options);
 
-  if (!uri) {
-    throw new Error("Missing MONGODB_URI environment variable.");
-  }
-
-  const options = {
-    maxPoolSize: 10,
-    serverSelectionTimeoutMS: 10_000,
-  };
-
-  if (process.env.NODE_ENV === "development") {
-    if (!globalForMongo._sproutMongoClientPromise) {
-      globalForMongo._sproutMongoClientPromise =
-        new MongoClient(uri, options).connect();
-    }
-
-    return globalForMongo._sproutMongoClientPromise;
-  }
-
-  if (!localClientPromise) {
-    localClientPromise = new MongoClient(uri, options).connect();
-  }
-
-  return localClientPromise;
-}
+export const mongoDb: Db = mongoClient.db(databaseName);
 
 export async function getDb(): Promise<Db> {
-  const databaseName = process.env.MONGODB_DB;
-
-  if (!databaseName) {
-    throw new Error("Missing MONGODB_DB environment variable.");
-  }
-
-  const client = await getClientPromise();
-
-  return client.db(databaseName);
+  await mongoClient.connect();
+  return mongoDb;
 }

@@ -1,4 +1,4 @@
-
+﻿
 import { z } from "zod";
 
 const slugSchema = z
@@ -88,12 +88,24 @@ export const ApplicationSchema = z.object({
 export type ApplicationDocument = z.infer<typeof ApplicationSchema>;
 
 export const AdminSchema = z.object({
+  id: z.string().min(1),
+
   name: z.string().trim().min(2).max(120),
+
   email: z.string().trim().toLowerCase().email(),
-  passwordHash: z.string().min(1),
+
+  emailVerified: z.boolean(),
+
+  image: z.string().nullable().optional(),
+
   role: z.enum(["owner", "admin", "editor"]),
-  isActive: z.boolean(),
-  lastLoginAt: z.date().nullable(),
+
+  banned: z.boolean().optional(),
+
+  banReason: z.string().nullable().optional(),
+
+  banExpires: z.date().nullable().optional(),
+
   ...timestampFields,
 });
 
@@ -122,3 +134,4 @@ export const SiteSettingsSchema = z.object({
 }).strict();
 
 export type SiteSettingsDocument = z.infer<typeof SiteSettingsSchema>;
+
