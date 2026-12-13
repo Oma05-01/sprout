@@ -1,0 +1,115 @@
+import "server-only";
+
+import { cacheLife, cacheTag } from "next/cache";
+
+import { getDb } from "./mongodb";
+import {
+  BrandSchema,
+  CampaignSchema,
+  SiteSettingsSchema,
+} from "./db/schemas";
+import { PublicContentSchema } from "./db/public-content-schema";
+import { PUBLIC_CONTENT_CACHE_TAG } from "./content-tags";
+
+export async function getPublicSiteContent() {
+  "use cache";
+
+  cacheLife("hours");
+  cacheTag(PUBLIC_CONTENT_CACHE_TAG);
+
+  const db = await getDb();
+
+  const [settingsRecord, campaignRecords, brandRecords] =
+    await Promise.all([
+      db.collection("site_settings").findOne(
+        { key: "primary" },
+        { projection: { _id: 0 } },
+      ),
+      db.collection("campaigns")
+        .find(
+          { status: "published" },
+          { projection: { _id: 0 } },
+        )
+        .sort({ displayOrder: 1, createdAt: -1 })
+        .toArray(),
+      db.collection("brands")
+        .find(
+          { status: "published" },
+          { projection: { _id: 0 } },
+        )
+        .sort({ displayOrder: 1, name: 1 })
+        .toArray(),
+    ]);
+
+  if (!settingsRecord) {
+    throw new Error("Primary site settings have not been configured.");
+  }
+
+  const settings = SiteSettingsSchema.parse(settingsRecord);
+
+  if (!settings.content) {
+    throw new Error("Public website content has not been migrated.");
+  }
+
+  const content = PublicContentSchema.parse(settings.content);
+  // Keep upload-only Cloudinary metadata in MongoDB and the admin API, not in public page props.
+  const publicContent = {
+    ...content,
+    about: {
+      ...content.about,
+      founder: {
+        ...content.about.founder,
+        portrait: {
+          imageUrl: content.about.founder.portrait.imageUrl,
+          imagePublicId: content.about.founder.portrait.imagePublicId,
+          imageAlt: content.about.founder.portrait.imageAlt,
+          fallbackMonogram: content.about.founder.portrait.fallbackMonogram,
+          placeholderLabel: content.about.founder.portrait.placeholderLabel,
+          note: content.about.founder.portrait.note,
+        },
+      },
+    },
+  };
+  const campaigns = CampaignSchema.array().parse(campaignRecords);
+  const brands = BrandSchema.array().parse(brandRecords);
+
+  const whatsappUrl =
+    `https://wa.me/${settings.contact.phoneE164}` +
+    `?text=${encodeURIComponent(settings.contact.whatsappMessage)}`;
+
+  return {
+    siteConfig: settings.site,
+    contact: settings.contact,
+    social: settings.social,
+    whatsappUrl,
+    content: publicContent,
+    campaigns: campaigns.map((campaign) => ({
+      id: campaign.slug,
+      slug: campaign.slug,
+      title: campaign.title,
+      categoryId: campaign.categoryId,
+      category: campaign.category,
+      format: campaign.format,
+      location: campaign.location,
+      image: campaign.imageUrl,
+      imageUrl: campaign.imageUrl,
+      imageAlt: campaign.imageAlt,
+      layout: campaign.layout,
+      className:
+        campaign.layout === "wide" ? "campaign-card--wide" : "",
+      displayOrder: campaign.displayOrder,
+    })),
+    brands: brands.map((brand) => ({
+      id: brand.slug,
+      slug: brand.slug,
+      name: brand.name,
+      logoUrl: brand.logoUrl,
+      websiteUrl: brand.websiteUrl,
+      displayOrder: brand.displayOrder,
+    })),
+  };
+}
+
+export type PublicSiteContent = Awaited<
+  ReturnType<typeof getPublicSiteContent>
+>;

@@ -1,16 +1,21 @@
-﻿
+
 "use client";
 
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import {
-  instagramUrl,
-  siteConfig,
-  whatsappUrl,
-  xUrl,
-} from "../data/site-content";
+import type { PublicSiteContent } from "../../lib/public-content";
+
+type PublicChromeProps = Pick<
+  PublicSiteContent,
+  "siteConfig" | "contact" | "social" | "whatsappUrl"
+>;
+
+type PublicNavProps = Pick<
+  PublicSiteContent,
+  "siteConfig" | "social" | "whatsappUrl"
+> & { ctaLabel: string };
 
 function InstagramGlyph({ size = 18 }: { size?: number }) {
   return (
@@ -79,7 +84,7 @@ const navLinks = [
   { label: "Contact", href: "/#contact" },
 ];
 
-export function SiteNav() {
+export function SiteNav({ siteConfig, social, whatsappUrl, ctaLabel }: PublicNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -97,7 +102,7 @@ export function SiteNav() {
               <span className="brand-period">.</span>
             </span>
             <span className="brand-caption">
-              ADVERTISING &amp; PROMOTIONS
+              {siteConfig.descriptor}
             </span>
           </Link>
 
@@ -115,7 +120,7 @@ export function SiteNav() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Talk to Sprout <ArrowUpRight size={16} strokeWidth={2.2} />
+            {ctaLabel} <ArrowUpRight size={16} strokeWidth={2.2} />
           </a>
 
           <button
@@ -156,7 +161,7 @@ export function SiteNav() {
 
             <a
               className="mobile-social"
-              href={instagramUrl}
+              href={social.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -170,7 +175,7 @@ export function SiteNav() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ siteConfig, contact, social, whatsappUrl }: PublicChromeProps) {
   return (
     <footer className="site-footer">
       <div className="footer-top">
@@ -184,20 +189,18 @@ export function SiteFooter() {
             <span className="brand-period">.</span>
           </span>
           <span className="brand-caption">
-            ADVERTISING &amp; PROMOTIONS
+            {siteConfig.descriptor}
           </span>
         </Link>
 
         <p>
-          Big ideas deserve
-          <br />
-          to be seen.
+          {siteConfig.tagline}
         </p>
 
         <div className="footer-socials">
           <a
             className="footer-social"
-            href={instagramUrl}
+            href={social.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Sprout on Instagram"
@@ -217,7 +220,7 @@ export function SiteFooter() {
 
           <a
             className="footer-social"
-            href={xUrl}
+            href={social.xUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Sprout on X"
@@ -231,7 +234,7 @@ export function SiteFooter() {
         <span>
           &copy; 2026 {siteConfig.name}. All rights reserved.
         </span>
-        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
         <Link href="/about">
           About Sprout <ArrowUpRight size={14} />
         </Link>

@@ -1,5 +1,7 @@
-﻿
+
 import { z } from "zod";
+import { PublicContentSchema } from "./public-content-schema";
+import { CampaignMediaAssetSchema } from "./media-schema";
 
 const slugSchema = z
   .string()
@@ -34,6 +36,7 @@ export const CampaignSchema = z.object({
   location: z.string().trim().min(1),
   imageUrl: z.string().trim().min(1),
   imagePublicId: z.string().nullable(),
+  imageAsset: CampaignMediaAssetSchema.nullable().optional(),
   imageAlt: z.string().trim().min(1),
   layout: z.enum(["standard", "wide"]),
   displayOrder: z.number().int().nonnegative(),
@@ -129,9 +132,8 @@ export const SiteSettingsSchema = z.object({
     instagramUrl: z.string().url(),
     xUrl: z.string().url(),
   }).strict(),
-  content: z.record(z.string(), z.unknown()).optional(),
+  content: PublicContentSchema.optional(),
   ...timestampFields,
 }).strict();
 
 export type SiteSettingsDocument = z.infer<typeof SiteSettingsSchema>;
-

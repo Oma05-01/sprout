@@ -29,6 +29,16 @@ async function AuthenticatedStudio({
           <Link href="/admin" className={styles.sideLink}>
             Overview
           </Link>
+
+          <Link href="/admin/campaigns" className={styles.sideLink}>
+            Campaigns
+          </Link>
+
+          {(session.user.role === "owner" || session.user.role === "admin") && (
+            <Link href="/admin/founder" className={styles.sideLink}>
+              Founder portrait
+            </Link>
+          )}
         </nav>
 
         <div className={styles.sidebarFooter}>

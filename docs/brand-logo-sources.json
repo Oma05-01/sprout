@@ -1,0 +1,103 @@
+{
+  "generatedFor": "Sprout PR brand marquee",
+  "generatedOn": "2026-12-13",
+  "applicationMode": "Only fill MongoDB logoUrl values that are currently null, absent, or empty.",
+  "assets": [
+    {
+      "slug": "medplus",
+      "name": "Medplus",
+      "logoUrl": "https://glovo.dhmedia.io/image/customer-assets-glovo/store_logos/9908e7807052429014f1471076394c3c1b838269df6f022835a7935b94325b65",
+      "sourceUrl": "https://glovoapp.com/en/ng/lagos/stores/medplus-pharmacy-los",
+      "sourceType": "third_party_merchant_listing",
+      "confidence": "provisional",
+      "notes": "Clear Medplus Pharmacy merchant logo surfaced in a Glovo Lagos merchant listing. Third-party-hosted; replace with the brand-supplied master logo when available."
+    },
+    {
+      "slug": "eazziride",
+      "name": "Eazziride",
+      "logoUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d7/0c/0e/d70c0e98-bcb4-9554-05f1-ca19387799a2/AppIcon-1x_U007emarketing-0-8-0-0-85-220-0.png/1200x630wa.png",
+      "sourceUrl": "https://apps.apple.com/us/app/eazzi-driver-app/id6505019120",
+      "sourceType": "official_app_store_icon",
+      "confidence": "provisional",
+      "notes": "This is the EAZZI RIDE app icon from the App Store listing, not a transparent corporate wordmark. It is suitable as a temporary square brand mark; replace if Sprout has the approved master logo."
+    },
+    {
+      "slug": "revive-active",
+      "name": "Revive Active",
+      "logoUrl": "https://cdn.shopify.com/s/files/1/0259/5094/5366/files/ra-logo_1000x.jpg?v=1734692455",
+      "sourceUrl": "https://reviveactive.com/blogs/blogs/the-power-of-supplement-stacking",
+      "sourceType": "official_brand_site_asset",
+      "confidence": "high",
+      "notes": "Logo image served from Revive Active's own Shopify CDN. The supplied image has a green background rather than a transparent background."
+    },
+    {
+      "slug": "lincride",
+      "name": "LincRide",
+      "logoUrl": "https://www.lincride.com/_next/image?q=75&url=%2Fimages%2Fpress%2Fpress5-featured.png&w=640",
+      "sourceUrl": "https://www.lincride.com/press",
+      "sourceType": "official_press_page_asset",
+      "confidence": "provisional",
+      "notes": "Official LincRide press-page image presenting the white LINC mark on a blue field. It is a press visual, not a transparent standalone wordmark; replace with the brand's press-kit master logo when available."
+    },
+    {
+      "slug": "lac",
+      "name": "LAC Nutrition for Life",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/LAC_Nutrition_for_Life.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:LAC_Nutrition_for_Life.png",
+      "sourceType": "commons_cc_by_4_0",
+      "confidence": "high_with_attribution",
+      "notes": "Wikimedia Commons file licensed CC BY 4.0, attributed to Baffebake. Include attribution in the site's internal asset credits and retain the license link if distributing the file.",
+      "attribution": "LAC Nutrition for Life logo image by Baffebake, licensed CC BY 4.0, via Wikimedia Commons."
+    }
+  ],
+  "pending": [
+    {
+      "slug": "trionlife",
+      "name": "Trionlife",
+      "status": "needs approved clean asset",
+      "reason": "Public results surfaced a low-quality/cropped third-party image; not applied."
+    },
+    {
+      "slug": "furex",
+      "name": "Furex",
+      "status": "needs approved clean asset",
+      "reason": "Official site was identifiable, but a clean standalone logo file was not confirmed."
+    },
+    {
+      "slug": "monica",
+      "name": "Monica.cash",
+      "status": "request from brand",
+      "reason": "Monica's official media kit says current logo files are available on request and commercial use requires permission."
+    },
+    {
+      "slug": "abds",
+      "name": "Africa Blockchain, DeFi & Web3 Summit",
+      "status": "needs approved clean asset",
+      "reason": "Public results surfaced event artwork, not a clean standalone logo file."
+    },
+    {
+      "slug": "sky-park",
+      "name": "Sky Park & Gardens",
+      "status": "needs confirmation",
+      "reason": "Only a logo embedded in a location photograph was found; identity/source needs confirmation before using it as a logo."
+    },
+    {
+      "slug": "rejuve",
+      "name": "Rejuve",
+      "status": "needs approved clean asset",
+      "reason": "The Medplus listing identifies Rejuve Clinic, but does not provide a standalone clinic logo."
+    },
+    {
+      "slug": "carriage",
+      "name": "Carriage.NG",
+      "status": "needs approved clean asset",
+      "reason": "No reliable standalone public logo asset was identified."
+    },
+    {
+      "slug": "betpawa",
+      "name": "betPawa",
+      "status": "text fallback",
+      "reason": "No logo asset included in this bundle."
+    }
+  ]
+}
