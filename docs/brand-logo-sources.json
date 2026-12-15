@@ -1,6 +1,6 @@
 {
-  "generatedFor": "Sprout PR brand marquee",
-  "generatedOn": "2026-12-13",
+  "generatedFor": "Sprout PR interactive client directory",
+  "generatedOn": "2026-12-15",
   "applicationMode": "Only fill MongoDB logoUrl values that are currently null, absent, or empty.",
   "assets": [
     {
@@ -66,8 +66,10 @@
     {
       "slug": "monica",
       "name": "Monica.cash",
-      "status": "request from brand",
-      "reason": "Monica's official media kit says current logo files are available on request and commercial use requires permission."
+      "status": "official downloadable logo available",
+      "reason": "The official press kit links a transparent 2048 x 468 PNG wordmark. Confirm client-approved portfolio usage before publishing.",
+      "sourceUrl": "https://monica.cash/press",
+      "logoUrl": "https://monica.cash/images/brand/monica-logo-dark-h420.png?v=20261122"
     },
     {
       "slug": "abds",
@@ -92,12 +94,12 @@
       "name": "Carriage.NG",
       "status": "needs approved clean asset",
       "reason": "No reliable standalone public logo asset was identified."
-    },
-    {
-      "slug": "betpawa",
-      "name": "betPawa",
-      "status": "text fallback",
-      "reason": "No logo asset included in this bundle."
     }
+  ],
+  "notes": [
+    "Only the five original logoUrl sources were populated by the earlier logo-source pass; this visual update does not overwrite existing URLs.",
+    "The Monica.cash press page now exposes official downloadable transparent PNG logo files; the direct dark wordmark link is recorded in this manifest.",
+    "A clean, standalone approved master logo was not confirmed for the other pending brands; use text fallbacks until the brand supplies an approved asset.",
+    "One existing record has been intentionally omitted from the public client directory and brand-logo management interface; the MongoDB record itself is not modified by this update."
   ]
 }

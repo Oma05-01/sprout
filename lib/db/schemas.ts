@@ -1,7 +1,7 @@
 
 import { z } from "zod";
 import { PublicContentSchema } from "./public-content-schema";
-import { CampaignMediaAssetSchema } from "./media-schema";
+import { BrandMediaAssetSchema, CampaignMediaAssetSchema } from "./media-schema";
 
 const slugSchema = z
   .string()
@@ -27,6 +27,16 @@ export const campaignStatuses = [
   "archived",
 ] as const;
 
+export const CampaignGalleryImageSchema = z.object({
+  imageUrl: z.string().trim().url(),
+  imagePublicId: z.string().trim().min(1).max(255),
+  imageAsset: CampaignMediaAssetSchema,
+  imageAlt: z.string().trim().min(1).max(300),
+  caption: z.string().trim().max(180).optional(),
+}).strict();
+
+export type CampaignGalleryImage = z.infer<typeof CampaignGalleryImageSchema>;
+
 export const CampaignSchema = z.object({
   slug: slugSchema,
   title: z.string().trim().min(1),
@@ -38,6 +48,8 @@ export const CampaignSchema = z.object({
   imagePublicId: z.string().nullable(),
   imageAsset: CampaignMediaAssetSchema.nullable().optional(),
   imageAlt: z.string().trim().min(1),
+  // Optional for compatibility with campaigns created before galleries existed.
+  gallery: z.array(CampaignGalleryImageSchema).max(12).optional(),
   layout: z.enum(["standard", "wide"]),
   displayOrder: z.number().int().nonnegative(),
   status: z.enum(campaignStatuses),
@@ -51,6 +63,7 @@ export const BrandSchema = z.object({
   name: z.string().trim().min(1),
   logoUrl: z.string().trim().min(1).nullable(),
   logoPublicId: z.string().nullable(),
+  logoAsset: BrandMediaAssetSchema.nullable().optional(),
   websiteUrl: z.string().url().nullable(),
   status: z.enum(["draft", "published", "archived"]),
   displayOrder: z.number().int().nonnegative(),
@@ -137,3 +150,5 @@ export const SiteSettingsSchema = z.object({
 }).strict();
 
 export type SiteSettingsDocument = z.infer<typeof SiteSettingsSchema>;
+
+

@@ -1,4 +1,4 @@
-
+﻿
 import { MongoClient } from "mongodb";
 
 import {
@@ -61,7 +61,7 @@ const content = PublicContentSchema.parse({
     ],
 
     services: {
-      kicker: "01 / WHAT WE DO",
+      kicker: "WHAT WE DO",
       headingBefore: "Big picture.",
       headingEmphasis: "Bold execution.",
       description:
@@ -72,7 +72,7 @@ const content = PublicContentSchema.parse({
     },
 
     portfolio: {
-      kicker: "02 / THE SPROUT PORTFOLIO",
+      kicker: "THE SPROUT PORTFOLIO",
       headingBefore: "Campaigns out",
       headingEmphasis: "in the world.",
       description:
@@ -81,7 +81,7 @@ const content = PublicContentSchema.parse({
     },
 
     brands: {
-      kicker: "03 / IN GOOD COMPANY",
+      kicker: "IN GOOD COMPANY",
       headingBefore: "Brands we've",
       headingEmphasis: "worked with.",
       description:
@@ -133,7 +133,7 @@ const content = PublicContentSchema.parse({
     },
 
     founder: {
-      kicker: "02 / ABOUT THE FOUNDER",
+      kicker: "ABOUT THE FOUNDER",
       headingBefore: "The person",
       headingEmphasis: "behind the vision.",
       name: aboutContent.founder.name,
@@ -153,7 +153,7 @@ const content = PublicContentSchema.parse({
     },
 
     purpose: {
-      kicker: "03 / OUR PURPOSE",
+      kicker: "OUR PURPOSE",
       headingBefore: "What drives us.",
       headingEmphasis: "Where we're going.",
       missionLabel: "OUR MISSION",
@@ -165,7 +165,7 @@ const content = PublicContentSchema.parse({
     },
 
     services: {
-      kicker: "04 / WHAT WE DO",
+      kicker: "WHAT WE DO",
       headingBefore: "Everything your",
       headingEmphasis: "brand needs.",
       description:
@@ -173,7 +173,7 @@ const content = PublicContentSchema.parse({
     },
 
     difference: {
-      kicker: "05 / THE SPROUT DIFFERENCE",
+      kicker: "THE SPROUT DIFFERENCE",
       headingBefore: "Why work",
       headingEmphasis: "with us?",
       description:
@@ -290,3 +290,4 @@ try {
 } finally {
   await client.close();
 }
+

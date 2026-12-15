@@ -11,6 +11,7 @@ import {
   CloudinaryMediaVerificationError,
   getVerifiedCloudinaryAsset,
 } from "../../../../../lib/verify-cloudinary-asset";
+import { verifyCampaignGalleryAssets } from "../../../../../lib/verify-campaign-gallery";
 
 const CampaignUpdateSchema = CampaignSchema.omit({
   slug: true,
@@ -124,6 +125,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       // Preserve verified metadata when an older client omits it while
       // leaving the actual image reference unchanged.
       delete changes.imageAsset;
+    }
+
+    if (changes.gallery !== undefined) {
+      changes.gallery = await verifyCampaignGalleryAssets(changes.gallery);
     }
 
     if (changes.category !== undefined && changes.categoryId === undefined) {

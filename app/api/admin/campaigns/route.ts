@@ -15,6 +15,7 @@ import {
   CloudinaryMediaVerificationError,
   getVerifiedCloudinaryAsset,
 } from "../../../../lib/verify-cloudinary-asset";
+import { verifyCampaignGalleryAssets } from "../../../../lib/verify-campaign-gallery";
 
 const CampaignWriteSchema = CampaignSchema.omit({
   createdAt: true,
@@ -175,6 +176,10 @@ export async function POST(request: Request) {
       );
     }
 
+    const verifiedGallery = await verifyCampaignGalleryAssets(
+      campaign.gallery,
+    );
+
     if (
       campaign.status !== "draft" &&
       !hasCampaignPermission(access.session.user.role, "publish")
@@ -189,6 +194,7 @@ export async function POST(request: Request) {
     const document = {
       ...campaign,
       imageAsset: verifiedAsset,
+      gallery: verifiedGallery,
       createdAt: now,
       updatedAt: now,
     };

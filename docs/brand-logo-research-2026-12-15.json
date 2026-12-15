@@ -1,0 +1,74 @@
+{
+  "generatedFor": "Sprout PR interactive client directory",
+  "generatedOn": "2026-12-15",
+  "assets": [
+    {
+      "slug": "monica",
+      "name": "Monica.cash",
+      "sourceUrl": "https://monica.cash/press",
+      "assetUrl": "https://monica.cash/images/brand/monica-logo-dark-h420.png?v=20261122",
+      "sourceType": "official_press_kit",
+      "confidence": "high_source",
+      "status": "ready_for_approval_and_upload",
+      "notes": "The official press page lists downloadable logo mark, wordmark, white wordmark, and app icon PNG files. Use the transparent dark wordmark for the light Sprout directory. The local environment could not download external binaries, so the asset URL is recorded rather than bundled."
+    },
+    {
+      "slug": "trionlife",
+      "name": "Trionlife",
+      "sourceUrl": "https://trionlife.com/",
+      "sourceType": "official_website_identity_only",
+      "confidence": "high_identity_no_master_asset",
+      "status": "awaiting_standalone_logo",
+      "notes": "Official site identifies the Nigerian wellness brand. Retrieved page did not expose a clean standalone logo. A third-party cropped image is not suitable."
+    },
+    {
+      "slug": "furex",
+      "name": "Furex",
+      "sourceUrl": "https://myfurex.com.ng/",
+      "sourceType": "official_website_identity_only",
+      "confidence": "high_identity_no_master_asset",
+      "status": "awaiting_standalone_logo",
+      "notes": "Official site identifies Furex. Search results surfaced app/promo artwork, not a clean master logo."
+    },
+    {
+      "slug": "abds",
+      "name": "Africa Blockchain, DeFi & Web3 Summit",
+      "sourceUrl": "https://www.abds.com.ng/",
+      "sourceType": "official_website_identity_only",
+      "confidence": "high_identity_no_master_asset",
+      "status": "awaiting_organiser_brand_kit",
+      "notes": "Current official website confirms the summit. The surfaced imagery was event artwork rather than an isolated approved logo."
+    },
+    {
+      "slug": "rejuve",
+      "name": "Rejuve",
+      "sourceUrl": "https://rejuvenig.com/",
+      "sourceType": "official_website_identity_only",
+      "confidence": "high_identity_no_master_asset",
+      "status": "awaiting_standalone_logo",
+      "notes": "Matches the spa identified by the user. The official website describes spa/beauty services and its Lekki Phase 1 location; no clean standalone logo was exposed in the retrieved page."
+    },
+    {
+      "slug": "sky-park",
+      "name": "Sky Park & Gardens",
+      "sourceUrl": null,
+      "sourceType": "unverified",
+      "confidence": "low",
+      "status": "needs_business_identity_confirmation",
+      "notes": "No authoritative standalone logo source established."
+    },
+    {
+      "slug": "carriage",
+      "name": "Carriage.NG",
+      "sourceUrl": null,
+      "sourceType": "unverified",
+      "confidence": "low",
+      "status": "needs_business_identity_confirmation",
+      "notes": "No authoritative standalone logo source established."
+    }
+  ],
+  "existingDecisions": {
+    "bettingRelatedEntry": "excluded_from_public_directory_and_brand_logo_manager; database_record_unchanged",
+    "existingFiveLogos": "unchanged"
+  }
+}

@@ -2,11 +2,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   MoveUpRight,
@@ -15,6 +13,7 @@ import {
 
 import { SiteFooter, SiteNav } from "./components/site-chrome";
 import { HomePortfolio } from "./components/home-portfolio";
+import { BrandDirectory } from "./components/brand-directory";
 import type { PublicSiteContent } from "../lib/public-content";
 
 type HomePageClientProps = {
@@ -29,36 +28,6 @@ const rise = {
     transition: { duration: 0.65, ease: "easeOut" as const },
   },
 };
-
-type PublicBrand = PublicSiteContent["brands"][number];
-
-function BrandWordmark({ brand }: { brand: PublicBrand }) {
-  const [imageFailed, setImageFailed] = useState(false);
-
-  if (!brand.logoUrl || imageFailed) {
-    return <>{brand.name}</>;
-  }
-
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      className="brand-logo-image"
-      src={brand.logoUrl}
-      alt={`${brand.name} logo`}
-      width={160}
-      height={44}
-      loading="lazy"
-      decoding="async"
-      onError={() => setImageFailed(true)}
-      style={{
-        width: "auto",
-        height: "34px",
-        maxWidth: "152px",
-        objectFit: "contain",
-      }}
-    />
-  );
-}
 
 export function HomePageClient({ data }: HomePageClientProps) {
   const { content, campaigns, brands, siteConfig, contact, social, whatsappUrl } = data;
@@ -216,16 +185,9 @@ export function HomePageClient({ data }: HomePageClientProps) {
                 </span>
               </motion.div>
 
-              <div className="hero-art-index">
-                {hero.media.indexCurrent} <span /> {hero.media.indexTotal}
-              </div>
             </div>
           </div>
 
-          <a href="#services" className="scroll-cue">
-            <span>SCROLL TO EXPLORE</span>
-            <ArrowDown size={15} />
-          </a>
         </section>
 
         {/* SERVICES MARQUEE */}
@@ -381,44 +343,38 @@ export function HomePageClient({ data }: HomePageClientProps) {
                   <span className="kicker-rule" />
                 </div>
 
-                <h2 className="section-title">
-                  {homepage.brands.headingBefore}
-                  <br />
+                <h2 className="section-title brands-section-title">
+                  {homepage.brands.headingBefore}{" "}
                   <em>{homepage.brands.headingEmphasis}</em>
                 </h2>
               </div>
 
-              <p>
-                {homepage.brands.description}
+              <div className="brands-heading-aside">
+                <p>{homepage.brands.description}</p>
+                <BrandDirectory brands={publicBrands} />
+              </div>
+            </div>
+
+            <div className="brands-footnote">
+              <p className="brands-footnote-copy">
+                <span>{homepage.brands.footerFirst}</span>
+                <span>{homepage.brands.footerSecond}</span>
               </p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="brands-contact-cta"
+              >
+                <span className="brands-contact-cta-copy">
+                  <small>HAVE A PROJECT IN MIND?</small>
+                  <strong>Let&apos;s build something together</strong>
+                </span>
+                <span className="brands-contact-cta-icon">
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </span>
+              </a>
             </div>
-          </div>
-
-          <div className="brand-marquee" aria-label="Brands Sprout has worked with">
-            <div className="brand-marquee-track">
-              {[0, 1].map((group) => (
-                <div
-                  className="brand-marquee-group"
-                  key={group}
-                  aria-hidden={group === 1 ? "true" : undefined}
-                >
-                  {publicBrands.map((brand) => (
-                    <span
-                      className="brand-wordmark"
-                      key={`${group}-${brand.id}`}
-                    >
-                      <BrandWordmark brand={brand} />
-                      <i>✳</i>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="page-container brands-footnote">
-            <span>{homepage.brands.footerFirst}</span>
-            <span>{homepage.brands.footerSecond}</span>
           </div>
         </section>
 

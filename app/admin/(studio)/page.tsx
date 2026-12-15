@@ -4,7 +4,7 @@ import styles from "../admin.module.css";
 export default function AdminDashboardPage() {
   return (
     <section className={styles.dashboardContent}>
-      <p className={styles.pageEyebrow}>OVERVIEW / 01</p>
+      <p className={styles.pageEyebrow}>OVERVIEW</p>
 
       <h1 className={styles.pageTitle}>Your workspace is ready.</h1>
 
@@ -15,7 +15,7 @@ export default function AdminDashboardPage() {
 
       <div className={styles.moduleGrid}>
         <article className={styles.moduleCard}>
-          <span className={styles.moduleIndex}>01 / CONTENT</span>
+          <span className={styles.moduleIndex}>CONTENT</span>
           <h2>Campaigns & brands</h2>
           <p>
             Manage portfolio campaigns, client brands, images and
@@ -25,7 +25,7 @@ export default function AdminDashboardPage() {
         </article>
 
         <article className={styles.moduleCard}>
-          <span className={styles.moduleIndex}>02 / OPERATIONS</span>
+          <span className={styles.moduleIndex}>OPERATIONS</span>
           <h2>Applications</h2>
           <p>
             Review career and collaboration submissions through a
@@ -35,7 +35,7 @@ export default function AdminDashboardPage() {
         </article>
 
         <article className={styles.moduleCard}>
-          <span className={styles.moduleIndex}>03 / CONFIGURATION</span>
+          <span className={styles.moduleIndex}>CONFIGURATION</span>
           <h2>Website settings</h2>
           <p>
             Manage Sprout&apos;s contact information, social links and

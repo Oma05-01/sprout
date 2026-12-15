@@ -52,6 +52,34 @@ export async function getPublicSiteContent() {
   }
 
   const content = PublicContentSchema.parse(settings.content);
+
+  // Strip legacy numeric section prefixes while older site_settings records are
+  // being updated. This keeps the public presentation consistent immediately.
+  const stripSectionPrefix = (label: string) =>
+    label.replace(/^\s*\d{1,3}\s*\/\s*/, "").trim();
+
+  content.homepage.services.kicker = stripSectionPrefix(
+    content.homepage.services.kicker,
+  );
+  content.homepage.portfolio.kicker = stripSectionPrefix(
+    content.homepage.portfolio.kicker,
+  );
+  content.homepage.brands.kicker = stripSectionPrefix(
+    content.homepage.brands.kicker,
+  );
+  content.about.founder.kicker = stripSectionPrefix(
+    content.about.founder.kicker,
+  );
+  content.about.purpose.kicker = stripSectionPrefix(
+    content.about.purpose.kicker,
+  );
+  content.about.services.kicker = stripSectionPrefix(
+    content.about.services.kicker,
+  );
+  content.about.difference.kicker = stripSectionPrefix(
+    content.about.difference.kicker,
+  );
+
   // Keep upload-only Cloudinary metadata in MongoDB and the admin API, not in public page props.
   const publicContent = {
     ...content,
@@ -71,7 +99,9 @@ export async function getPublicSiteContent() {
     },
   };
   const campaigns = CampaignSchema.array().parse(campaignRecords);
-  const brands = BrandSchema.array().parse(brandRecords);
+  const brands = BrandSchema.array()
+    .parse(brandRecords)
+    .filter((brand) => brand.slug !== "betpawa");
 
   const whatsappUrl =
     `https://wa.me/${settings.contact.phoneE164}` +
@@ -94,6 +124,11 @@ export async function getPublicSiteContent() {
       image: campaign.imageUrl,
       imageUrl: campaign.imageUrl,
       imageAlt: campaign.imageAlt,
+      gallery: (campaign.gallery ?? []).map((image) => ({
+        imageUrl: image.imageUrl,
+        imageAlt: image.imageAlt,
+        caption: image.caption ?? "",
+      })),
       layout: campaign.layout,
       className:
         campaign.layout === "wide" ? "campaign-card--wide" : "",

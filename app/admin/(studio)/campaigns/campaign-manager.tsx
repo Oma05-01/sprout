@@ -12,6 +12,14 @@ type CategoryId = "billboards" | "transit" | "keke" | "activations";
 type CampaignLayout = "standard" | "wide";
 type ConfirmAction = "publish" | "archive" | "restore" | "delete";
 
+interface CampaignGalleryItem {
+  imageUrl: string;
+  imagePublicId: string;
+  imageAsset: CloudinaryMediaAsset;
+  imageAlt: string;
+  caption?: string;
+}
+
 interface Campaign {
   slug: string;
   title: string;
@@ -23,6 +31,7 @@ interface Campaign {
   imagePublicId: string | null;
   imageAsset?: CloudinaryMediaAsset | null;
   imageAlt: string;
+  gallery?: CampaignGalleryItem[];
   layout: CampaignLayout;
   displayOrder: number;
   status: CampaignStatus;
@@ -41,6 +50,7 @@ interface CampaignPayload {
   imagePublicId: string | null;
   imageAsset: CloudinaryMediaAsset | null;
   imageAlt: string;
+  gallery: CampaignGalleryItem[];
   layout: CampaignLayout;
   displayOrder: number;
   status?: CampaignStatus;
@@ -63,6 +73,7 @@ interface CampaignDraft {
   imagePublicId: string | null;
   imageAsset: CloudinaryMediaAsset | null;
   imageAlt: string;
+  gallery: CampaignGalleryItem[];
   layout: CampaignLayout;
   displayOrder: number;
 }
@@ -93,6 +104,7 @@ const emptyDraft: CampaignDraft = {
   imagePublicId: null,
   imageAsset: null,
   imageAlt: "",
+  gallery: [],
   layout: "standard",
   displayOrder: 0,
 };
@@ -108,6 +120,7 @@ function toDraft(campaign: Campaign): CampaignDraft {
     imagePublicId: campaign.imagePublicId,
     imageAsset: campaign.imageAsset ?? null,
     imageAlt: campaign.imageAlt,
+    gallery: campaign.gallery ?? [],
     layout: campaign.layout,
     displayOrder: campaign.displayOrder,
   };
@@ -311,6 +324,65 @@ export default function CampaignManager({
     }));
   }
 
+  function addGalleryImage(asset: CloudinaryMediaAsset | null) {
+    if (!asset) return;
+
+    if (draft.gallery.some((image) => image.imagePublicId === asset.publicId)) {
+      setFormError("That image has already been added to this campaign.");
+      return;
+    }
+    if (draft.gallery.length >= 12) {
+      setFormError("A campaign can have up to 12 supporting images.");
+      return;
+    }
+
+    setFormError("");
+    setDraft((current) => ({
+      ...current,
+      gallery: [
+        ...current.gallery,
+        {
+          imageUrl: asset.secureUrl,
+          imagePublicId: asset.publicId,
+          imageAsset: asset,
+          imageAlt: `${current.title.trim() || "Campaign"} photograph ${current.gallery.length + 2}`,
+          caption: "",
+        },
+      ],
+    }));
+  }
+
+  function updateGalleryImage(
+    index: number,
+    field: "imageAlt" | "caption",
+    value: string,
+  ) {
+    setDraft((current) => ({
+      ...current,
+      gallery: current.gallery.map((image, imageIndex) =>
+        imageIndex === index ? { ...image, [field]: value } : image,
+      ),
+    }));
+  }
+
+  function moveGalleryImage(index: number, direction: "up" | "down") {
+    setDraft((current) => {
+      const target = direction === "up" ? index - 1 : index + 1;
+      if (target < 0 || target >= current.gallery.length) return current;
+
+      const gallery = [...current.gallery];
+      [gallery[index], gallery[target]] = [gallery[target], gallery[index]];
+      return { ...current, gallery };
+    });
+  }
+
+  function removeGalleryImage(index: number) {
+    setDraft((current) => ({
+      ...current,
+      gallery: current.gallery.filter((_, imageIndex) => imageIndex !== index),
+    }));
+  }
+
   function closeForm() {
     setShowForm(false);
     setEditingSlug(null);
@@ -376,6 +448,7 @@ export default function CampaignManager({
       imagePublicId: draft.imagePublicId,
       imageAsset: draft.imageAsset,
       imageAlt: draft.imageAlt.trim(),
+      gallery: draft.gallery,
       layout: draft.layout,
       displayOrder: Number(draft.displayOrder),
     };
@@ -690,21 +763,21 @@ export default function CampaignManager({
               <div className={styles.fullWidthField}>
                 <MediaUploader
                   purpose="campaign"
-                  label="Campaign image"
-                  description="Upload the original campaign photograph or artwork. Images are stored in Sprout's Cloudinary campaign folder."
+                  label="Cover image"
+                  description="This is the primary image shown on the portfolio card and first in the campaign gallery. Images are stored in Sprout's Cloudinary campaign folder."
                   value={draft.imageUrl || null}
                   publicId={draft.imagePublicId}
                   alt={draft.imageAlt || "Campaign image preview"}
                   aspect="landscape"
                   onChange={updateCampaignImage}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isMediaUploading}
                   canRemove={false}
                   onUploadingChange={setIsMediaUploading}
                 />
               </div>
 
               <label className={styles.field}>
-                <span>Image description (alt text)</span>
+                <span>Cover image description (alt text)</span>
                 <input
                   value={draft.imageAlt}
                   onChange={(event) =>
@@ -714,6 +787,92 @@ export default function CampaignManager({
                   required
                 />
               </label>
+
+              <div className={`${styles.fullWidthField} ${styles.galleryEditor}`}>
+                <div className={styles.galleryEditorHeading}>
+                  <div>
+                    <h3>Supporting images</h3>
+                    <p>
+                      Add up to 12 additional photographs for this campaign. They
+                      appear in the public campaign preview alongside the cover image.
+                    </p>
+                  </div>
+                  <span>{draft.gallery.length}/12</span>
+                </div>
+
+                <MediaUploader
+                  purpose="campaign"
+                  label="Add supporting image"
+                  description="Upload one additional campaign photograph at a time. Each image is verified and stored in Cloudinary."
+                  value={null}
+                  publicId={null}
+                  alt="Supporting campaign photograph"
+                  aspect="landscape"
+                  onChange={addGalleryImage}
+                  disabled={isSubmitting || isMediaUploading || draft.gallery.length >= 12}
+                  canRemove={false}
+                  onUploadingChange={setIsMediaUploading}
+                />
+
+                {draft.gallery.length > 0 ? (
+                  <div className={styles.galleryImageList}>
+                    {draft.gallery.map((image, index) => (
+                      <article className={styles.galleryImageRow} key={image.imagePublicId}>
+                        <div className={styles.galleryImagePreview}>
+                          <img src={image.imageUrl} alt="" loading="lazy" />
+                          <span>{String(index + 2).padStart(2, "0")}</span>
+                        </div>
+                        <div className={styles.galleryImageFields}>
+                          <label className={styles.field}>
+                            <span>Image description (alt text)</span>
+                            <input
+                              value={image.imageAlt}
+                              onChange={(event) => updateGalleryImage(index, "imageAlt", event.target.value)}
+                              maxLength={300}
+                              required
+                            />
+                          </label>
+                          <label className={styles.field}>
+                            <span>Caption (optional)</span>
+                            <input
+                              value={image.caption ?? ""}
+                              onChange={(event) => updateGalleryImage(index, "caption", event.target.value)}
+                              placeholder="e.g. Campaign installation along Lekki-Epe Expressway"
+                              maxLength={180}
+                            />
+                          </label>
+                          <div className={styles.galleryImageActions}>
+                            <button
+                              className={styles.orderButton}
+                              type="button"
+                              onClick={() => moveGalleryImage(index, "up")}
+                              disabled={index === 0 || isSubmitting || isMediaUploading}
+                              aria-label={`Move supporting image ${index + 1} up`}
+                            >↑</button>
+                            <button
+                              className={styles.orderButton}
+                              type="button"
+                              onClick={() => moveGalleryImage(index, "down")}
+                              disabled={index === draft.gallery.length - 1 || isSubmitting || isMediaUploading}
+                              aria-label={`Move supporting image ${index + 1} down`}
+                            >↓</button>
+                            <button
+                              className={styles.dangerButton}
+                              type="button"
+                              onClick={() => removeGalleryImage(index)}
+                              disabled={isSubmitting || isMediaUploading}
+                            >Remove from campaign</button>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p className={styles.galleryEmptyHint}>
+                    No supporting images yet. Your cover image will still appear in the portfolio.
+                  </p>
+                )}
+              </div>
 
               <label className={styles.field}>
                 <span>Card layout</span>
@@ -851,7 +1010,7 @@ export default function CampaignManager({
                   </p>
 
                   <span className={styles.campaignSlug}>
-                    /{campaign.slug} · {campaign.location}
+                    /{campaign.slug} · {campaign.location} · {1 + (campaign.gallery?.length ?? 0)} {1 + (campaign.gallery?.length ?? 0) === 1 ? "photo" : "photos"}
                   </span>
                 </div>
 

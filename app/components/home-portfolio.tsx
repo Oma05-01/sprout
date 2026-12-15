@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Plus, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import type { PublicSiteContent } from "../../lib/public-content";
 
 type Campaign = PublicSiteContent["campaigns"][number];
@@ -17,6 +17,7 @@ type HomePortfolioProps = {
 export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeCampaign, setActiveCampaign] = useState<Campaign | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
 
   const availableCategories = useMemo(
@@ -35,6 +36,15 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
 
   const visibleCampaigns = filteredCampaigns.slice(0, visibleCount);
 
+  const activeImages = activeCampaign
+    ? [
+        { imageUrl: activeCampaign.imageUrl, imageAlt: activeCampaign.imageAlt, caption: "" },
+        ...(activeCampaign.gallery ?? []),
+      ]
+    : [];
+  const activeImageCount = activeImages.length;
+  const activeImage = activeImages[activeImageIndex] ?? activeImages[0];
+
   useEffect(() => {
     if (!activeCampaign) return;
 
@@ -43,6 +53,14 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setActiveCampaign(null);
+      if (event.key === "ArrowLeft" && activeImageCount > 1) {
+        event.preventDefault();
+        setActiveImageIndex((current) => (current - 1 + activeImageCount) % activeImageCount);
+      }
+      if (event.key === "ArrowRight" && activeImageCount > 1) {
+        event.preventDefault();
+        setActiveImageIndex((current) => (current + 1) % activeImageCount);
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -50,7 +68,7 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeCampaign]);
+  }, [activeCampaign, activeImageCount]);
 
   function selectCategory(categoryId: string) {
     setActiveCategory(categoryId);
@@ -96,7 +114,10 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
               <button
                 type="button"
                 className="portfolio-card-button"
-                onClick={() => setActiveCampaign(campaign)}
+                onClick={() => {
+                  setActiveImageIndex(0);
+                  setActiveCampaign(campaign);
+                }}
                 aria-label={`View ${campaign.title} campaign`}
               >
                 <div className="portfolio-image-wrap">
@@ -107,6 +128,11 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
                     sizes="(max-width: 760px) 90vw, 55vw"
                   />
                   <span className="portfolio-image-index">{String(index + 1).padStart(2, "0")}</span>
+                  {(campaign.gallery?.length ?? 0) > 0 && (
+                    <span className="portfolio-image-gallery-count">
+                      {1 + (campaign.gallery?.length ?? 0)} PHOTOS
+                    </span>
+                  )}
                   <span className="portfolio-image-action"><ArrowUpRight size={20} /></span>
                 </div>
                 <div className="portfolio-card-meta">
@@ -161,8 +187,53 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
                 <X size={21} />
               </button>
               <div className="portfolio-modal-image">
-                <Image src={activeCampaign.imageUrl} alt={activeCampaign.imageAlt} fill sizes="(max-width: 760px) 95vw, 75vw" priority />
+                <Image
+                  key={activeImage?.imageUrl ?? activeCampaign.imageUrl}
+                  src={activeImage?.imageUrl ?? activeCampaign.imageUrl}
+                  alt={activeImage?.imageAlt ?? activeCampaign.imageAlt}
+                  fill
+                  sizes="(max-width: 760px) 95vw, 75vw"
+                  priority
+                />
+                {activeImageCount > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="portfolio-gallery-nav portfolio-gallery-nav--previous"
+                      onClick={() => setActiveImageIndex((current) => (current - 1 + activeImageCount) % activeImageCount)}
+                      aria-label="Show previous campaign image"
+                    ><ChevronLeft size={23} /></button>
+                    <button
+                      type="button"
+                      className="portfolio-gallery-nav portfolio-gallery-nav--next"
+                      onClick={() => setActiveImageIndex((current) => (current + 1) % activeImageCount)}
+                      aria-label="Show next campaign image"
+                    ><ChevronRight size={23} /></button>
+                    <span className="portfolio-gallery-counter">
+                      {activeImageIndex + 1} / {activeImageCount}
+                    </span>
+                  </>
+                )}
               </div>
+              {activeImageCount > 1 && (
+                <div className="portfolio-gallery-thumbnails" role="group" aria-label="Campaign images">
+                  {activeImages.map((image, index) => (
+                    <button
+                      type="button"
+                      key={image.imageUrl}
+                      className={`portfolio-gallery-thumbnail ${index === activeImageIndex ? "is-active" : ""}`}
+                      onClick={() => setActiveImageIndex(index)}
+                      aria-label={`Show campaign image ${index + 1}`}
+                      aria-pressed={index === activeImageIndex}
+                    >
+                      <Image src={image.imageUrl} alt="" fill sizes="88px" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {activeImage?.caption && (
+                <p className="portfolio-gallery-caption">{activeImage.caption}</p>
+              )}
               <div className="portfolio-modal-details">
                 <div>
                   <span>{activeCampaign.category}</span>

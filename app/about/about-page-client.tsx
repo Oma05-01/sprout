@@ -97,7 +97,7 @@ useEffect(() => {
               animate="visible"
               variants={reveal}
             >
-              <span>01 / {aboutContent.introduction.label}</span>
+              <span>{aboutContent.introduction.label}</span>
               <span className="kicker-rule" />
             </motion.div>
 
@@ -422,7 +422,7 @@ useEffect(() => {
                 variants={reveal}
               >
                 <span className="join-team-label">
-                  06 / {aboutContent.joinTeam.label}
+                  {aboutContent.joinTeam.label}
                 </span>
 
                 <h2>{aboutContent.joinTeam.heading}</h2>

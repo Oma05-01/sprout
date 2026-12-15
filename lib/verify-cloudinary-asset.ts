@@ -4,7 +4,7 @@ import { CloudinaryMediaAssetSchema, type CloudinaryMediaAsset } from "./db/medi
 import { getCloudinaryConfig } from "./cloudinary";
 import { MEDIA_POLICIES } from "./media-constants";
 
-export type ManagedMediaPurpose = "campaign" | "founder";
+export type ManagedMediaPurpose = "campaign" | "brand" | "founder";
 export type VerifiedCloudinaryMediaAsset<Purpose extends ManagedMediaPurpose> =
   Omit<CloudinaryMediaAsset, "purpose"> & { purpose: Purpose };
 

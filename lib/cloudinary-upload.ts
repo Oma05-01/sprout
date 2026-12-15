@@ -122,7 +122,7 @@ function uploadToCloudinary(
   });
 }
 
-export type ManagedUploadPurpose = Extract<MediaPurpose, "campaign" | "founder">;
+export type ManagedUploadPurpose = Extract<MediaPurpose, "campaign" | "brand" | "founder">;
 export type CloudinaryMediaAssetFor<
   Purpose extends ManagedUploadPurpose,
 > = Omit<CloudinaryMediaAsset, "purpose"> & { purpose: Purpose };

@@ -70,3 +70,6 @@ If a Preview deployment is needed, use a separate Preview database and a Preview
 - `robots.txt` allows indexing only on Vercel Production and disallows admin/API paths. Local and Preview deployments disallow crawling.
 - The database health endpoint reports connectivity without disclosing the database name or connection details.
 - The Cloudinary upload verification limits are app-level checks performed after the file reaches Cloudinary. Consider account-level quotas and usage alerts as an additional operational safeguard.
+
+
+The admin Studio includes `/admin/brands` for uploading approved client logos. See `docs/brand-directory-update.md` for the logo workflow and section-heading update.

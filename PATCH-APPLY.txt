@@ -1,0 +1,28 @@
+SPROUT PR — CUMULATIVE BRAND DIRECTORY + CAMPAIGN GALLERY UPDATE
+
+Base: Sprout PR production-launch commit f701493.
+This archive includes the complete client-directory / heading / hero-cleanup patch (v3) plus campaign photo galleries. Apply this archive once; do not apply the earlier brand-directory ZIPs separately.
+
+1. Extract the archive into the existing project root and replace matching files.
+2. If you have not already run the heading cleanup, run from the project root:
+   node --env-file=.env.local scripts/remove-section-heading-numbers.mjs
+   This step is idempotent.
+3. Run local validation:
+   npm run lint
+   npx tsc --noEmit
+   npm run build
+   git diff --check
+4. Open Sprout Studio → Campaigns. Edit a campaign or create a draft.
+5. Upload the Cover image. This remains the card image and the first image shown in the public preview.
+6. Under Supporting images, upload up to 12 additional photos, one at a time. Add descriptive alt text and optional captions. Use the arrows to reorder them, or Remove from campaign to detach one from the draft.
+7. Save the campaign, then open the homepage portfolio, select the campaign card, and test the gallery arrows, thumbnails, photo count, keyboard arrow keys and Escape-to-close.
+8. Open the homepage client directory and /admin/brands to confirm the earlier brand-directory update remains in place.
+
+Compatibility and storage:
+- Existing campaign documents without a gallery field remain valid and appear as single-image campaigns. No MongoDB migration is required.
+- The cover image remains first. Gallery order is the order saved in Studio.
+- Every supporting image is uploaded to the existing signed Cloudinary campaign flow and re-verified server-side before save.
+- Removing an image from a campaign only removes its campaign reference. It does not delete the Cloudinary asset.
+- No .env files or credentials are included.
+
+The full Next.js lint/type/build checks must be run in the local project because this packaging environment could not complete npm dependency installation (npm registry DNS timeout).

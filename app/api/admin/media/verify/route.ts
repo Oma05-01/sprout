@@ -5,7 +5,7 @@ import { getAdminSession } from "../../../../../lib/admin-session";
 import { getVerifiedCloudinaryAsset, CloudinaryMediaVerificationError } from "../../../../../lib/verify-cloudinary-asset";
 
 const VerifyRequestSchema = z.object({
-  purpose: z.enum(["campaign", "founder"]),
+  purpose: z.enum(["campaign", "brand", "founder"]),
   publicId: z
     .string()
     .min(1)
