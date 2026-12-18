@@ -5,9 +5,11 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import type { PublicSiteContent } from "../../lib/public-content";
+import type { CampaignCategoryId } from "../../lib/campaign-taxonomy";
 
 type Campaign = PublicSiteContent["campaigns"][number];
 type CampaignCategory = PublicSiteContent["content"]["homepage"]["portfolio"]["categories"][number];
+type PortfolioCategoryId = CampaignCategoryId | "all";
 
 type HomePortfolioProps = {
   campaigns: Campaign[];
@@ -15,14 +17,14 @@ type HomePortfolioProps = {
 };
 
 export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeCategory, setActiveCategory] = useState<PortfolioCategoryId>("all");
   const [activeCampaign, setActiveCampaign] = useState<Campaign | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
 
   const availableCategories = useMemo(
     () => categories.filter((category) =>
-      category.id === "all" || campaigns.some((campaign) => campaign.categoryId === category.id),
+      category.id === "all" || campaigns.some((campaign) => campaign.categoryIds.includes(category.id as CampaignCategoryId)),
     ),
     [categories, campaigns],
   );
@@ -30,7 +32,7 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
   const filteredCampaigns = useMemo(
     () => activeCategory === "all"
       ? campaigns
-      : campaigns.filter((campaign) => campaign.categoryId === activeCategory),
+      : campaigns.filter((campaign) => campaign.categoryIds.includes(activeCategory)),
     [activeCategory, campaigns],
   );
 
@@ -70,7 +72,7 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
     };
   }, [activeCampaign, activeImageCount]);
 
-  function selectCategory(categoryId: string) {
+  function selectCategory(categoryId: PortfolioCategoryId) {
     setActiveCategory(categoryId);
     setVisibleCount(6);
   }
@@ -87,7 +89,7 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
                 type="button"
                 className={`portfolio-filter ${isActive ? "is-active" : ""}`}
                 aria-pressed={isActive}
-                onClick={() => selectCategory(category.id)}
+                onClick={() => selectCategory(category.id as PortfolioCategoryId)}
               >
                 {category.label}
               </button>

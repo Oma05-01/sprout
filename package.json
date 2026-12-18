@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate:campaign-taxonomy": "node --env-file=.env.local scripts/migrate-campaign-taxonomy.mjs"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.30",

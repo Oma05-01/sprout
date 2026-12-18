@@ -1,10 +1,12 @@
 import { MongoServerError, type Document, type Filter } from "mongodb";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { getDb } from "../../../../lib/mongodb";
 import { invalidatePublicContent } from "../../../../lib/invalidate-public-content";
 import {
   CampaignSchema,
+  campaignCategories,
   campaignStatuses,
 } from "../../../../lib/db/schemas";
 import {
@@ -16,10 +18,13 @@ import {
   getVerifiedCloudinaryAsset,
 } from "../../../../lib/verify-cloudinary-asset";
 import { verifyCampaignGalleryAssets } from "../../../../lib/verify-campaign-gallery";
+import { normalizeCampaignTaxonomy } from "../../../../lib/campaign-taxonomy";
 
 const CampaignWriteSchema = CampaignSchema.omit({
   createdAt: true,
   updatedAt: true,
+}).extend({
+  categoryIds: z.array(z.enum(campaignCategories)).min(1).max(3),
 }).strict();
 
 function escapeRegex(value: string) {
@@ -78,8 +83,11 @@ export async function GET(request: Request) {
       filter.$or = [
         { title: expression },
         { category: expression },
+        { categoryIds: expression },
         { format: expression },
+        { formats: expression },
         { location: expression },
+        { locations: expression },
       ];
     }
 
@@ -96,7 +104,10 @@ export async function GET(request: Request) {
       collection.countDocuments(filter),
     ]);
 
-    const campaigns = CampaignSchema.array().parse(records);
+    const campaigns = CampaignSchema.array().parse(records).map((campaign) => ({
+      ...campaign,
+      ...normalizeCampaignTaxonomy(campaign),
+    }));
 
     return NextResponse.json({
       ok: true,
@@ -191,8 +202,10 @@ export async function POST(request: Request) {
     }
 
     const now = new Date();
+    const taxonomy = normalizeCampaignTaxonomy(campaign);
     const document = {
       ...campaign,
+      ...taxonomy,
       imageAsset: verifiedAsset,
       gallery: verifiedGallery,
       createdAt: now,

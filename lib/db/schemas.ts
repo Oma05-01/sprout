@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { PublicContentSchema } from "./public-content-schema";
 import { BrandMediaAssetSchema, CampaignMediaAssetSchema } from "./media-schema";
+import { CAMPAIGN_CATEGORY_IDS, LEGACY_CAMPAIGN_CATEGORY_IDS } from "../campaign-taxonomy";
 
 const slugSchema = z
   .string()
@@ -14,12 +15,8 @@ const timestampFields = {
   updatedAt: z.date(),
 };
 
-export const campaignCategories = [
-  "billboards",
-  "transit",
-  "keke",
-  "activations",
-] as const;
+export const campaignCategories = CAMPAIGN_CATEGORY_IDS;
+export const legacyCampaignCategories = LEGACY_CAMPAIGN_CATEGORY_IDS;
 
 export const campaignStatuses = [
   "draft",
@@ -40,10 +37,16 @@ export type CampaignGalleryImage = z.infer<typeof CampaignGalleryImageSchema>;
 export const CampaignSchema = z.object({
   slug: slugSchema,
   title: z.string().trim().min(1),
-  categoryId: z.enum(campaignCategories),
+  // categoryIds is the current multi-category taxonomy. categoryId remains
+  // optional for backward compatibility with records created before the
+  // taxonomy migration.
+  categoryIds: z.array(z.enum(campaignCategories)).min(1).max(3).optional(),
+  categoryId: z.enum(legacyCampaignCategories).optional(),
   category: z.string().trim().min(1),
   format: z.string().trim().min(1),
+  formats: z.array(z.string().trim().min(1).max(120)).min(1).max(12).optional(),
   location: z.string().trim().min(1),
+  locations: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
   imageUrl: z.string().trim().min(1),
   imagePublicId: z.string().nullable(),
   imageAsset: CampaignMediaAssetSchema.nullable().optional(),

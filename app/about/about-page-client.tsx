@@ -276,7 +276,6 @@ useEffect(() => {
                 variants={reveal}
               >
                 <span>{aboutContent.purpose.missionLabel}</span>
-                <div className="mission-symbol">01</div>
                 <h3>{aboutContent.purpose.missionHeading}</h3>
                 <p>{aboutContent.purpose.mission}</p>
               </motion.article>
@@ -289,7 +288,6 @@ useEffect(() => {
                 variants={reveal}
               >
                 <span>{aboutContent.purpose.visionLabel}</span>
-                <div className="mission-symbol">02</div>
                 <h3>{aboutContent.purpose.visionHeading}</h3>
                 <p>{aboutContent.purpose.vision}</p>
               </motion.article>

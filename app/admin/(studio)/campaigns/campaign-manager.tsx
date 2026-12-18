@@ -5,10 +5,19 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import styles from "./campaigns.module.css";
 import { MediaUploader } from "../../components/media-uploader";
 import type { CloudinaryMediaAsset } from "../../../../lib/db/media-schema";
+import {
+  CAMPAIGN_CATEGORY_LABELS,
+  CAMPAIGN_CATEGORY_OPTIONS,
+  getLegacyCampaignCategoryId,
+  normalizeCampaignTaxonomy,
+  parseMultilineValues,
+  type CampaignCategoryId,
+  type LegacyCampaignCategoryId,
+} from "../../../../lib/campaign-taxonomy";
 
 type CampaignStatus = "draft" | "published" | "archived";
 type StatusFilter = CampaignStatus | "all";
-type CategoryId = "billboards" | "transit" | "keke" | "activations";
+type CategoryId = CampaignCategoryId;
 type CampaignLayout = "standard" | "wide";
 type ConfirmAction = "publish" | "archive" | "restore" | "delete";
 
@@ -23,10 +32,13 @@ interface CampaignGalleryItem {
 interface Campaign {
   slug: string;
   title: string;
-  categoryId: CategoryId;
+  categoryIds?: CategoryId[];
+  categoryId?: LegacyCampaignCategoryId;
   category: string;
   format: string;
+  formats?: string[];
   location: string;
+  locations?: string[];
   imageUrl: string;
   imagePublicId: string | null;
   imageAsset?: CloudinaryMediaAsset | null;
@@ -42,10 +54,13 @@ interface Campaign {
 interface CampaignPayload {
   slug?: string;
   title: string;
-  categoryId: CategoryId;
+  categoryIds: CategoryId[];
+  categoryId: LegacyCampaignCategoryId;
   category: string;
   format: string;
+  formats: string[];
   location: string;
+  locations: string[];
   imageUrl: string;
   imagePublicId: string | null;
   imageAsset: CloudinaryMediaAsset | null;
@@ -66,9 +81,9 @@ interface Pagination {
 interface CampaignDraft {
   slug: string;
   title: string;
-  categoryId: CategoryId;
-  format: string;
-  location: string;
+  categoryIds: CategoryId[];
+  formatsText: string;
+  locationsText: string;
   imageUrl: string;
   imagePublicId: string | null;
   imageAsset: CloudinaryMediaAsset | null;
@@ -87,19 +102,14 @@ interface Confirmation {
   campaign: Campaign;
 }
 
-const categoryLabels: Record<CategoryId, string> = {
-  billboards: "Billboards & Street Furniture",
-  transit: "Transit & Fleet Advertising",
-  keke: "Keke Advertising",
-  activations: "Brand Activations",
-};
+const categoryLabels = CAMPAIGN_CATEGORY_LABELS;
 
 const emptyDraft: CampaignDraft = {
   slug: "",
   title: "",
-  categoryId: "billboards",
-  format: "",
-  location: "",
+  categoryIds: ["outdoor-media"],
+  formatsText: "",
+  locationsText: "",
   imageUrl: "",
   imagePublicId: null,
   imageAsset: null,
@@ -110,12 +120,14 @@ const emptyDraft: CampaignDraft = {
 };
 
 function toDraft(campaign: Campaign): CampaignDraft {
+  const taxonomy = normalizeCampaignTaxonomy(campaign);
+
   return {
     slug: campaign.slug,
     title: campaign.title,
-    categoryId: campaign.categoryId,
-    format: campaign.format,
-    location: campaign.location,
+    categoryIds: taxonomy.categoryIds,
+    formatsText: taxonomy.formats.join("\n"),
+    locationsText: taxonomy.locations.join("\n"),
     imageUrl: campaign.imageUrl,
     imagePublicId: campaign.imagePublicId,
     imageAsset: campaign.imageAsset ?? null,
@@ -436,14 +448,30 @@ export default function CampaignManager({
       return;
     }
 
+    if (draft.categoryIds.length === 0) {
+      setFormError("Choose at least one portfolio category.");
+      return;
+    }
+
+    const formats = parseMultilineValues(draft.formatsText);
+    const locations = parseMultilineValues(draft.locationsText);
+
+    if (formats.length === 0) {
+      setFormError("Add at least one advertising format.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     const payload: CampaignPayload = {
       title: draft.title.trim(),
-      categoryId: draft.categoryId,
-      category: categoryLabels[draft.categoryId],
-      format: draft.format.trim(),
-      location: draft.location.trim(),
+      categoryIds: draft.categoryIds,
+      categoryId: getLegacyCampaignCategoryId(draft.categoryIds[0]),
+      category: draft.categoryIds.map((id) => categoryLabels[id]).join(" · "),
+      format: formats[0],
+      formats,
+      location: locations[0] ?? "Location to be confirmed",
+      locations,
       imageUrl: draft.imageUrl.trim(),
       imagePublicId: draft.imagePublicId,
       imageAsset: draft.imageAsset,
@@ -720,44 +748,57 @@ export default function CampaignManager({
                 )}
               </label>
 
+              <div className={`${styles.fullWidthField} ${styles.taxonomyField}`}>
+                <div className={styles.taxonomyHeading}>
+                  <span>Portfolio categories</span>
+                  <small>Choose every category where this campaign should appear. The campaign will still appear only once in the project count.</small>
+                </div>
+                <div className={styles.categoryOptions}>
+                  {CAMPAIGN_CATEGORY_OPTIONS.map((category) => {
+                    const checked = draft.categoryIds.includes(category.id);
+                    return (
+                      <label className={styles.categoryOption} key={category.id}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(event) => {
+                            const next = event.target.checked
+                              ? [...draft.categoryIds, category.id]
+                              : draft.categoryIds.filter((id) => id !== category.id);
+                            updateDraft("categoryIds", next);
+                          }}
+                        />
+                        <span>
+                          <strong>{category.label}</strong>
+                          <small>{category.description}</small>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
               <label className={styles.field}>
-                <span>Category</span>
-                <select
-                  value={draft.categoryId}
-                  onChange={(event) =>
-                    updateDraft("categoryId", event.target.value as CategoryId)
-                  }
-                >
-                  {Object.entries(categoryLabels).map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                <span>Advertising formats</span>
+                <textarea
+                  rows={3}
+                  value={draft.formatsText}
+                  onChange={(event) => updateDraft("formatsText", event.target.value)}
+                  placeholder={"BRT bus advertising\nKeke/tricycle advertising"}
+                  required
+                />
+                <small>Enter one format per line. For example, static billboard, wall mount or shuttle bus advertising.</small>
               </label>
 
               <label className={styles.field}>
-                <span>Advertising format</span>
-                <input
-                  value={draft.format}
-                  onChange={(event) =>
-                    updateDraft("format", event.target.value)
-                  }
-                  placeholder="e.g. Billboard advertising"
-                  required
+                <span>Campaign locations</span>
+                <textarea
+                  rows={3}
+                  value={draft.locationsText}
+                  onChange={(event) => updateDraft("locationsText", event.target.value)}
+                  placeholder={"Lagos, Nigeria\nAbuja, Nigeria"}
                 />
-              </label>
-
-              <label className={styles.field}>
-                <span>Location</span>
-                <input
-                  value={draft.location}
-                  onChange={(event) =>
-                    updateDraft("location", event.target.value)
-                  }
-                  placeholder="e.g. Lagos, Nigeria"
-                  required
-                />
+                <small>Optional. Enter one location per line. Leave blank if the campaign location has not been confirmed.</small>
               </label>
 
               <div className={styles.fullWidthField}>
@@ -1006,7 +1047,7 @@ export default function CampaignManager({
                   </div>
 
                   <p>
-                    {campaign.category} <span>·</span> {campaign.format}
+                    {normalizeCampaignTaxonomy(campaign).category} <span>·</span> {normalizeCampaignTaxonomy(campaign).formats.join(" · ")}
                   </p>
 
                   <span className={styles.campaignSlug}>

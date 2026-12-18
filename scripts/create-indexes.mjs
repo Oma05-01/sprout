@@ -30,6 +30,10 @@ async function createIndexes() {
           options: { name: "campaign_public_listing" },
         },
         {
+          key: { status: 1, categoryIds: 1, displayOrder: 1 },
+          options: { name: "campaign_public_categories_listing" },
+        },
+        {
           key: { status: 1, displayOrder: 1 },
           options: { name: "campaign_status_order" },
         },

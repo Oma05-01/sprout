@@ -12,19 +12,13 @@ import {
   getVerifiedCloudinaryAsset,
 } from "../../../../../lib/verify-cloudinary-asset";
 import { verifyCampaignGalleryAssets } from "../../../../../lib/verify-campaign-gallery";
+import { normalizeCampaignTaxonomy } from "../../../../../lib/campaign-taxonomy";
 
 const CampaignUpdateSchema = CampaignSchema.omit({
   slug: true,
   createdAt: true,
   updatedAt: true,
 }).partial().strict();
-
-const categoryLabels = {
-  billboards: "Billboards & Street Furniture",
-  transit: "Transit & Fleet Advertising",
-  keke: "Keke Advertising",
-  activations: "Brand Activations",
-} as const;
 
 type RouteContext = {
   params: Promise<{ slug: string }>;
@@ -131,27 +125,44 @@ export async function PATCH(request: Request, context: RouteContext) {
       changes.gallery = await verifyCampaignGalleryAssets(changes.gallery);
     }
 
-    if (changes.category !== undefined && changes.categoryId === undefined) {
+    if (changes.category !== undefined && changes.categoryIds === undefined) {
       return errorResponse(
-        "Update the category using categoryId.",
+        "Update campaign categories using categoryIds.",
         400,
       );
     }
 
-    if (changes.categoryId !== undefined) {
-      const expectedLabel = categoryLabels[changes.categoryId];
+    if (changes.categoryIds !== undefined) {
+      const taxonomy = normalizeCampaignTaxonomy({
+        slug,
+        title: changes.title ?? String(existing.title ?? ""),
+        categoryIds: changes.categoryIds,
+        format: changes.format ?? String(existing.format ?? ""),
+        formats: changes.formats ?? (Array.isArray(existing.formats) ? existing.formats as string[] : undefined),
+        location: changes.location ?? String(existing.location ?? ""),
+        locations: changes.locations ?? (Array.isArray(existing.locations) ? existing.locations as string[] : undefined),
+      });
+      changes.categoryIds = taxonomy.categoryIds;
+      changes.categoryId = taxonomy.categoryId;
+      changes.category = taxonomy.category;
+    }
 
-      if (
-        changes.category !== undefined &&
-        changes.category !== expectedLabel
-      ) {
-        return errorResponse(
-          "Campaign category and category label do not match.",
-          400,
-        );
-      }
+    if (changes.formats !== undefined) {
+      const taxonomy = normalizeCampaignTaxonomy({
+        format: changes.format ?? String(existing.format ?? ""),
+        formats: changes.formats,
+      });
+      changes.formats = taxonomy.formats;
+      changes.format = taxonomy.format;
+    }
 
-      changes.category = expectedLabel;
+    if (changes.locations !== undefined) {
+      const taxonomy = normalizeCampaignTaxonomy({
+        location: changes.location ?? String(existing.location ?? ""),
+        locations: changes.locations,
+      });
+      changes.locations = taxonomy.locations;
+      changes.location = taxonomy.location;
     }
 
     if (
@@ -183,8 +194,12 @@ export async function PATCH(request: Request, context: RouteContext) {
     );
 
     const campaign = CampaignSchema.parse(updated);
+    const normalizedCampaign = {
+      ...campaign,
+      ...normalizeCampaignTaxonomy(campaign),
+    };
 
-    return NextResponse.json({ ok: true, data: campaign });
+    return NextResponse.json({ ok: true, data: normalizedCampaign });
   } catch (error) {
     if (error instanceof CloudinaryMediaVerificationError) {
       return errorResponse(error.message, error.status);

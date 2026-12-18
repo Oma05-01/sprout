@@ -35,10 +35,13 @@ const campaignDocuments = campaigns.map((campaign, index) =>
   CampaignSchema.parse({
     slug: campaign.id,
     title: campaign.title,
+    categoryIds: campaign.categoryIds,
     categoryId: campaign.categoryId,
     category: campaign.category,
     format: campaign.format,
+    formats: campaign.formats,
     location: campaign.location,
+    locations: campaign.locations,
     imageUrl: campaign.image,
     imagePublicId: null,
     imageAlt: `${campaign.title} — ${campaign.format}`,

@@ -10,6 +10,7 @@ import {
 } from "./db/schemas";
 import { PublicContentSchema } from "./db/public-content-schema";
 import { PUBLIC_CONTENT_CACHE_TAG } from "./content-tags";
+import { normalizeCampaignTaxonomy, PUBLIC_PORTFOLIO_CATEGORIES } from "./campaign-taxonomy";
 
 export async function getPublicSiteContent() {
   "use cache";
@@ -52,6 +53,9 @@ export async function getPublicSiteContent() {
   }
 
   const content = PublicContentSchema.parse(settings.content);
+  // Always expose the current public taxonomy, even before the one-time
+  // database migration has rewritten the stored site_settings document.
+  content.homepage.portfolio.categories = [...PUBLIC_PORTFOLIO_CATEGORIES];
 
   // Strip legacy numeric section prefixes while older site_settings records are
   // being updated. This keeps the public presentation consistent immediately.
@@ -113,27 +117,34 @@ export async function getPublicSiteContent() {
     social: settings.social,
     whatsappUrl,
     content: publicContent,
-    campaigns: campaigns.map((campaign) => ({
-      id: campaign.slug,
-      slug: campaign.slug,
-      title: campaign.title,
-      categoryId: campaign.categoryId,
-      category: campaign.category,
-      format: campaign.format,
-      location: campaign.location,
-      image: campaign.imageUrl,
-      imageUrl: campaign.imageUrl,
-      imageAlt: campaign.imageAlt,
-      gallery: (campaign.gallery ?? []).map((image) => ({
-        imageUrl: image.imageUrl,
-        imageAlt: image.imageAlt,
-        caption: image.caption ?? "",
-      })),
-      layout: campaign.layout,
-      className:
-        campaign.layout === "wide" ? "campaign-card--wide" : "",
-      displayOrder: campaign.displayOrder,
-    })),
+    campaigns: campaigns.map((campaign) => {
+      const taxonomy = normalizeCampaignTaxonomy(campaign);
+
+      return {
+        id: campaign.slug,
+        slug: campaign.slug,
+        title: campaign.title,
+        categoryId: taxonomy.categoryIds[0],
+        categoryIds: taxonomy.categoryIds,
+        category: taxonomy.category,
+        format: taxonomy.formats.join(" · "),
+        formats: taxonomy.formats,
+        location: taxonomy.locations.join(" · "),
+        locations: taxonomy.locations,
+        image: campaign.imageUrl,
+        imageUrl: campaign.imageUrl,
+        imageAlt: campaign.imageAlt,
+        gallery: (campaign.gallery ?? []).map((image) => ({
+          imageUrl: image.imageUrl,
+          imageAlt: image.imageAlt,
+          caption: image.caption ?? "",
+        })),
+        layout: campaign.layout,
+        className:
+          campaign.layout === "wide" ? "campaign-card--wide" : "",
+        displayOrder: campaign.displayOrder,
+      };
+    }),
     brands: brands.map((brand) => ({
       id: brand.slug,
       slug: brand.slug,
