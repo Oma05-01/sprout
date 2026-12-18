@@ -16,8 +16,9 @@ export default function BrandsPage() {
         <span className={styles.eyebrow}>CONTENT / BRAND ASSETS</span>
         <h1 className={styles.title}>Brands.</h1>
         <p className={styles.description}>
-          Keep client logos consistent across the public directory. Upload
-          approved assets and save them to the existing brand records.
+          Add client brands, edit their names, slugs and website links, and
+          upload approved logos. New records remain drafts until you choose
+          to publish them in the content store.
         </p>
       </header>
 
