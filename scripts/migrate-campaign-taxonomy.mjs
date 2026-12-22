@@ -49,7 +49,10 @@ const knownBillboardCampaignSlugs = new Set([
   "imo-is-nigerias-next-growth-story",
   "tribargain-outdoor-board-rollout",
   "symphony-of-praise-worship-spaw-2-0",
+  "billboard-campaign",
 ]);
+
+const knownOutdoorOnlySlugs = new Set(["lamp-post-campaign"]);
 
 function uniqueStrings(values) {
   return [...new Set(values.map((value) => String(value ?? "").trim()).filter(Boolean))];
@@ -62,6 +65,10 @@ function getCategoryIds(campaign) {
 
   if (identity.includes("ile-iyan")) {
     return ["transit-fleet", "street-level"];
+  }
+
+  if (knownOutdoorOnlySlugs.has(campaign.slug)) {
+    return ["outdoor-media"];
   }
 
   if (knownBillboardCampaignSlugs.has(campaign.slug)) {
