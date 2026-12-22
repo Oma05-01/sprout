@@ -85,6 +85,7 @@ export const campaignCategories = [
   { id: "outdoor-media", label: "Outdoor Media" },
   { id: "transit-fleet", label: "Transit & Fleet" },
   { id: "street-level", label: "Street-Level Advertising" },
+  { id: "billboards", label: "Billboards" },
 ];
 
 // Existing campaign photographs, organised for the new portfolio.
@@ -120,9 +121,9 @@ export const campaigns = [
   {
     id: "billboard-campaign",
     title: "A message above the streets",
-    categoryIds: ["outdoor-media"],
+    categoryIds: ["outdoor-media", "billboards"],
     categoryId: "billboards",
-    category: "Outdoor Media",
+    category: "Outdoor Media · Billboards",
     format: "Billboard campaign",
     formats: ["Static billboard advertising"],
     location: "Lagos, Nigeria",

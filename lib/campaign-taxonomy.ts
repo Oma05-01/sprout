@@ -2,7 +2,7 @@ export const CAMPAIGN_CATEGORY_OPTIONS = [
   {
     id: "outdoor-media",
     label: "Outdoor Media",
-    description: "Billboards, static boards, wall mounts, digital OOH and lamp-post media.",
+    description: "Outdoor advertising placements including billboards, static boards, wall mounts, digital OOH and lamp-post media.",
   },
   {
     id: "transit-fleet",
@@ -14,11 +14,16 @@ export const CAMPAIGN_CATEGORY_OPTIONS = [
     label: "Street-Level Advertising",
     description: "Keke and other street-facing mobile advertising placements.",
   },
+  {
+    id: "billboards",
+    label: "Billboards",
+    description: "Static and digital billboard campaigns and large-format outdoor boards.",
+  },
 ] as const;
 
 export const CAMPAIGN_CATEGORY_IDS = CAMPAIGN_CATEGORY_OPTIONS.map(
   (category) => category.id,
-) as ["outdoor-media", "transit-fleet", "street-level"];
+) as ["outdoor-media", "transit-fleet", "street-level", "billboards"];
 
 export type CampaignCategoryId =
   (typeof CAMPAIGN_CATEGORY_OPTIONS)[number]["id"];
@@ -27,6 +32,7 @@ export const CAMPAIGN_CATEGORY_LABELS: Record<CampaignCategoryId, string> = {
   "outdoor-media": "Outdoor Media",
   "transit-fleet": "Transit & Fleet",
   "street-level": "Street-Level Advertising",
+  billboards: "Billboards",
 };
 
 export const LEGACY_CAMPAIGN_CATEGORY_IDS = [
@@ -40,7 +46,7 @@ export type LegacyCampaignCategoryId =
   (typeof LEGACY_CAMPAIGN_CATEGORY_IDS)[number];
 
 const LEGACY_TO_CURRENT: Record<LegacyCampaignCategoryId, CampaignCategoryId> = {
-  billboards: "outdoor-media",
+  billboards: "billboards",
   transit: "transit-fleet",
   keke: "street-level",
   // The old category did not distinguish activations by placement. Keep these
@@ -52,6 +58,7 @@ const CURRENT_TO_LEGACY: Record<CampaignCategoryId, LegacyCampaignCategoryId> = 
   "outdoor-media": "billboards",
   "transit-fleet": "transit",
   "street-level": "keke",
+  billboards: "billboards",
 };
 
 export const PUBLIC_PORTFOLIO_CATEGORIES = [

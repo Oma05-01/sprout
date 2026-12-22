@@ -17,16 +17,18 @@ const categories = [
   { id: "outdoor-media", label: "Outdoor Media" },
   { id: "transit-fleet", label: "Transit & Fleet" },
   { id: "street-level", label: "Street-Level Advertising" },
+  { id: "billboards", label: "Billboards" },
 ];
 
 const categoryLabels = {
   "outdoor-media": "Outdoor Media",
   "transit-fleet": "Transit & Fleet",
   "street-level": "Street-Level Advertising",
+  billboards: "Billboards",
 };
 
 const legacyToCurrent = {
-  billboards: "outdoor-media",
+  billboards: "billboards",
   transit: "transit-fleet",
   keke: "street-level",
   // There is no separate activation category in the new public taxonomy.
@@ -38,9 +40,19 @@ const currentToLegacy = {
   "outdoor-media": "billboards",
   "transit-fleet": "transit",
   "street-level": "keke",
+  billboards: "billboards",
 };
 
 const validCategoryIds = new Set(Object.keys(categoryLabels));
+
+const knownBillboardCampaignSlugs = new Set([
+  "imo-is-nigerias-next-growth-story",
+  "tribargain-outdoor-board-rollout",
+  "symphony-of-praise-worship-spaw-2-0",
+  "billboard-campaign",
+]);
+
+const knownOutdoorOnlySlugs = new Set(["lamp-post-campaign"]);
 
 function uniqueStrings(values) {
   return [...new Set(values.map((value) => String(value ?? "").trim()).filter(Boolean))];
@@ -55,8 +67,20 @@ function getCategoryIds(campaign) {
     return ["transit-fleet", "street-level"];
   }
 
+  if (knownOutdoorOnlySlugs.has(campaign.slug)) {
+    return ["outdoor-media"];
+  }
+
+  if (knownBillboardCampaignSlugs.has(campaign.slug)) {
+    return [...new Set([...existing.filter((id) => id !== "billboards"), "outdoor-media", "billboards"])];
+  }
+
   if (existing.length > 0) {
     return existing;
+  }
+
+  if (campaign.categoryId === "billboards") {
+    return ["outdoor-media", "billboards"];
   }
 
   return [legacyToCurrent[campaign.categoryId] ?? "outdoor-media"];
