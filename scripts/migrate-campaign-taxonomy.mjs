@@ -79,6 +79,10 @@ function getCategoryIds(campaign) {
     return existing;
   }
 
+  if (campaign.categoryId === "billboards") {
+    return ["outdoor-media", "billboards"];
+  }
+
   return [legacyToCurrent[campaign.categoryId] ?? "outdoor-media"];
 }
 
