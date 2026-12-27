@@ -56,7 +56,9 @@ export function AboutPageClient({ data }: AboutPageClientProps) {
 
   const [showWorkWithUs, setShowWorkWithUs] = useState(true);
   const [activeFounderPhotoIndex, setActiveFounderPhotoIndex] = useState(0);
-  const [isFounderPhotoPaused, setIsFounderPhotoPaused] = useState(false);
+  const [isFounderPortraitHovered, setIsFounderPortraitHovered] = useState(false);
+  const [isFounderPortraitFocused, setIsFounderPortraitFocused] = useState(false);
+  const isFounderPhotoPaused = isFounderPortraitHovered || isFounderPortraitFocused;
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -252,12 +254,12 @@ useEffect(() => {
                 whileInView="visible"
                 viewport={{ once: true }}
                 variants={reveal}
-                onMouseEnter={() => setIsFounderPhotoPaused(true)}
-                onMouseLeave={() => setIsFounderPhotoPaused(false)}
-                onFocusCapture={() => setIsFounderPhotoPaused(true)}
+                onMouseEnter={() => setIsFounderPortraitHovered(true)}
+                onMouseLeave={() => setIsFounderPortraitHovered(false)}
+                onFocusCapture={() => setIsFounderPortraitFocused(true)}
                 onBlurCapture={(event) => {
                   if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                    setIsFounderPhotoPaused(false);
+                    setIsFounderPortraitFocused(false);
                   }
                 }}
               >
@@ -292,7 +294,6 @@ useEffect(() => {
                           className="founder-photo-arrow"
                           aria-label="Show previous founder photo"
                           onClick={() => {
-                            setIsFounderPhotoPaused(true);
                             setActiveFounderPhotoIndex((current) =>
                               (current - 1 + founderPhotos.length) % founderPhotos.length
                             );
@@ -310,7 +311,6 @@ useEffect(() => {
                           className="founder-photo-arrow"
                           aria-label="Show next founder photo"
                           onClick={() => {
-                            setIsFounderPhotoPaused(true);
                             setActiveFounderPhotoIndex((current) =>
                               (current + 1) % founderPhotos.length
                             );
