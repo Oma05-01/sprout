@@ -679,33 +679,56 @@ button { font: inherit; }
 }
 
 .portfolio-card-meta {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
   padding-top: 16px;
 }
 
+.portfolio-card-meta > div {
+  min-width: 0;
+  width: 100%;
+}
+
 .portfolio-card-meta > div > span {
+  display: block;
+  max-width: 100%;
   color: var(--sprout-red);
   font-size: 8px;
   font-weight: 800;
+  line-height: 1.55;
   letter-spacing: 1.1px;
   text-transform: uppercase;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .portfolio-card-meta h3 {
+  max-width: 100%;
   margin: 6px 0 0;
   font-family: var(--font-display);
   font-size: 19px;
+  line-height: 1.24;
   letter-spacing: -0.7px;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
 .portfolio-card-meta small {
-  flex-shrink: 0;
-  padding-bottom: 3px;
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   color: #827a74;
-  font-size: 9px;
+  font-size: 10px;
+  line-height: 1.6;
+  white-space: normal;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
 .portfolio-empty {
