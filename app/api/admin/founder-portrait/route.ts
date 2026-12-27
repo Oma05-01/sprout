@@ -58,13 +58,20 @@ async function authorizeFounderManager(request: Request) {
   return { authorized: true as const };
 }
 
+type FounderPortraitImageRecord = {
+  imageUrl: string;
+  imagePublicId: string | null;
+  imageAsset?: z.infer<typeof FounderMediaAssetSchema> | null;
+  imageAlt: string;
+};
+
 function getCurrentPortraitImages(portrait: {
   imageUrl: string | null;
   imagePublicId: string | null;
   imageAsset?: z.infer<typeof FounderMediaAssetSchema> | null;
   imageAlt: string;
-  images?: Array<z.infer<typeof FounderPortraitImageUpdateSchema>>;
-}) {
+  images?: FounderPortraitImageRecord[];
+}): FounderPortraitImageRecord[] {
   if (portrait.images) return portrait.images;
 
   if (!portrait.imageUrl) return [];
@@ -185,7 +192,7 @@ export async function PATCH(request: Request) {
     }
 
     const currentImages = getCurrentPortraitImages(currentPortrait);
-    const verifiedImages = [];
+    const verifiedImages: Array<z.infer<typeof FounderPortraitImageUpdateSchema>> = [];
 
     for (const [index, image] of validation.data.images.entries()) {
       if (image.imageAsset) {
