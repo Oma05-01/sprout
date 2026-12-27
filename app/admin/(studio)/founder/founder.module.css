@@ -327,3 +327,23 @@
     flex: 1 1 auto;
   }
 }
+
+
+.retryButton {
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 0 13px;
+  border: 1px solid #e3d6c8;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #4f463e;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  border-color: #ed6949;
+  color: #d95335;
+}
