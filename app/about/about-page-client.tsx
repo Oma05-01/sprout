@@ -94,7 +94,7 @@ export function AboutPageClient({ data }: AboutPageClientProps) {
       if (!document.hidden) {
         timer = window.setInterval(() => {
           setActiveFounderPhotoIndex((current) => (current + 1) % founderPhotos.length);
-        }, 7000);
+        }, 5000);
       }
     };
 
@@ -301,11 +301,6 @@ useEffect(() => {
                         >
                           <ChevronLeft size={17} />
                         </button>
-                        <span className="founder-photo-count" aria-label={`Photo ${(activeFounderPhotoIndex % founderPhotos.length) + 1} of ${founderPhotos.length}`}>
-                          {String((activeFounderPhotoIndex % founderPhotos.length) + 1).padStart(2, "0")}
-                          <span>/</span>
-                          {String(founderPhotos.length).padStart(2, "0")}
-                        </span>
                         <button
                           type="button"
                           className="founder-photo-arrow"
