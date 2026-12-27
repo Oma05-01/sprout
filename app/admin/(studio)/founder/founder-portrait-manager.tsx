@@ -57,6 +57,8 @@ async function readResponse<T>(response: Response): Promise<T> {
 export default function FounderPortraitManager() {
   const [images, setImages] = useState<DraftFounderPortraitImage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [uploadCount, setUploadCount] = useState(0);
   const [error, setError] = useState("");
@@ -89,6 +91,7 @@ export default function FounderPortraitManager() {
             localId: `stored-${index}-${image.imagePublicId ?? "legacy"}`,
           })),
         );
+        setHasLoaded(true);
       } catch (loadError) {
         if (!controller.signal.aborted) {
           setError(
@@ -104,7 +107,7 @@ export default function FounderPortraitManager() {
 
     void loadPortraits();
     return () => controller.abort();
-  }, []);
+  }, [loadAttempt]);
 
   function addPhoto() {
     if (images.length >= MAX_FOUNDER_PHOTOS || isSaving || isMediaUploading) return;
@@ -233,6 +236,17 @@ export default function FounderPortraitManager() {
 
       {isLoading ? (
         <div className={styles.loading}>Loading founder photos...</div>
+      ) : !hasLoaded ? (
+        <div className={styles.loading}>
+          <p>{error || "Founder photos could not be loaded."}</p>
+          <button
+            type="button"
+            className={styles.retryButton}
+            onClick={() => setLoadAttempt((current) => current + 1)}
+          >
+            Try loading again
+          </button>
+        </div>
       ) : (
         <form className={styles.form} onSubmit={handleSave}>
           <div className={styles.galleryHeader}>
