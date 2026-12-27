@@ -245,6 +245,9 @@ useEffect(() => {
 
               <motion.div
                 className="founder-portrait"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Founder portraits"
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
