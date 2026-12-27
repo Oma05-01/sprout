@@ -201,7 +201,12 @@ export default function FounderPortraitManager() {
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          images: images.map(({ localId: _localId, ...image }) => image),
+          images: images.map((image) => ({
+            imageUrl: image.imageUrl,
+            imagePublicId: image.imagePublicId,
+            imageAsset: image.imageAsset,
+            imageAlt: image.imageAlt,
+          })),
         }),
       });
 
