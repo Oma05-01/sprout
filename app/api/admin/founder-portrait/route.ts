@@ -11,32 +11,18 @@ import {
   getVerifiedCloudinaryAsset,
 } from "../../../../lib/verify-cloudinary-asset";
 
-const FounderPortraitUpdateSchema = z.object({
-  imageUrl: z.string().trim().min(1).nullable(),
+const FounderPortraitImageUpdateSchema = z.object({
+  imageUrl: z.string().trim().min(1),
   imagePublicId: z.string().trim().min(1).max(255).nullable(),
   imageAsset: FounderMediaAssetSchema.nullable(),
   imageAlt: z.string().trim().min(1).max(240),
-}).strict().superRefine((data, context) => {
-  if ((data.imageUrl === null) !== (data.imagePublicId === null)) {
-    context.addIssue({
-      code: "custom",
-      path: ["imagePublicId"],
-      message: "The image URL and public ID must both be set or both be empty.",
-    });
-  }
+}).strict();
 
-  if (
-    data.imageAsset &&
-    (data.imageUrl !== data.imageAsset.secureUrl ||
-      data.imagePublicId !== data.imageAsset.publicId)
-  ) {
-    context.addIssue({
-      code: "custom",
-      path: ["imageAsset"],
-      message: "The image URL and public ID must match the uploaded asset.",
-    });
-  }
-});
+const FounderPortraitUpdateSchema = z.object({
+  images: z.array(FounderPortraitImageUpdateSchema).max(12),
+}).strict();
+
+const LEGACY_FOUNDER_ALT = "Portrait of the Sprout PR founder";
 
 function errorResponse(message: string, status: number) {
   return NextResponse.json(
@@ -72,6 +58,25 @@ async function authorizeFounderManager(request: Request) {
   return { authorized: true as const };
 }
 
+function getCurrentPortraitImages(portrait: {
+  imageUrl: string | null;
+  imagePublicId: string | null;
+  imageAsset?: z.infer<typeof FounderMediaAssetSchema> | null;
+  imageAlt: string;
+  images?: Array<z.infer<typeof FounderPortraitImageUpdateSchema>>;
+}) {
+  if (portrait.images) return portrait.images;
+
+  if (!portrait.imageUrl) return [];
+
+  return [{
+    imageUrl: portrait.imageUrl,
+    imagePublicId: portrait.imagePublicId,
+    imageAsset: portrait.imageAsset ?? null,
+    imageAlt: portrait.imageAlt,
+  }];
+}
+
 export async function GET(request: Request) {
   try {
     const access = await authorizeFounderManager(request);
@@ -98,13 +103,17 @@ export async function GET(request: Request) {
       );
     }
 
+    const images = getCurrentPortraitImages(portrait);
+
     return NextResponse.json({
       ok: true,
       data: {
-        imageUrl: portrait.imageUrl,
-        imagePublicId: portrait.imagePublicId,
-        imageAsset: portrait.imageAsset ?? null,
-        imageAlt: portrait.imageAlt,
+        images: images.map((image) => ({
+          imageUrl: image.imageUrl,
+          imagePublicId: image.imagePublicId,
+          imageAsset: image.imageAsset ?? null,
+          imageAlt: image.imageAlt,
+        })),
       },
     }, {
       headers: { "Cache-Control": "no-store" },
@@ -158,7 +167,6 @@ export async function PATCH(request: Request) {
       }, { status: 400 });
     }
 
-    const portrait = validation.data;
     const db = await getDb();
     const settingsRecord = await db.collection("site_settings").findOne(
       { key: "primary" },
@@ -176,50 +184,74 @@ export async function PATCH(request: Request) {
       return errorResponse("Founder portrait settings are not available.", 409);
     }
 
-    let verifiedAsset = currentPortrait.imageAsset ?? null;
-    const sameImageReference =
-      portrait.imageUrl === currentPortrait.imageUrl &&
-      portrait.imagePublicId === currentPortrait.imagePublicId;
+    const currentImages = getCurrentPortraitImages(currentPortrait);
+    const verifiedImages = [];
 
-    if (portrait.imageAsset) {
-      const serverAsset = await getVerifiedCloudinaryAsset(
-        "founder",
-        portrait.imageAsset.publicId,
+    for (const [index, image] of validation.data.images.entries()) {
+      if (image.imageAsset) {
+        const serverAsset = await getVerifiedCloudinaryAsset(
+          "founder",
+          image.imageAsset.publicId,
+        );
+
+        if (
+          image.imageUrl !== serverAsset.secureUrl ||
+          image.imagePublicId !== serverAsset.publicId
+        ) {
+          return errorResponse(
+            `Founder photo ${index + 1} does not match its verified Cloudinary asset.`,
+            400,
+          );
+        }
+
+        verifiedImages.push({
+          ...image,
+          imageAsset: serverAsset,
+        });
+        continue;
+      }
+
+      const isUnchangedExistingImage = currentImages.some(
+        (current) =>
+          image.imageUrl === current.imageUrl &&
+          image.imagePublicId === current.imagePublicId,
       );
 
-      if (
-        portrait.imageUrl !== serverAsset.secureUrl ||
-        portrait.imagePublicId !== serverAsset.publicId
-      ) {
+      if (!isUnchangedExistingImage) {
         return errorResponse(
-          "Founder image details do not match the verified Cloudinary asset.",
+          `Founder photo ${index + 1} must be uploaded and verified with Cloudinary.`,
           400,
         );
       }
 
-      verifiedAsset = serverAsset;
-    } else if (portrait.imageUrl === null && portrait.imagePublicId === null) {
-      verifiedAsset = null;
-    } else if (!sameImageReference) {
-      return errorResponse(
-        "Changing the founder image requires a verified Cloudinary upload.",
-        400,
+      const existingImage = currentImages.find(
+        (current) =>
+          image.imageUrl === current.imageUrl &&
+          image.imagePublicId === current.imagePublicId,
       );
+
+      verifiedImages.push({
+        ...image,
+        imageAsset: existingImage?.imageAsset ?? null,
+      });
     }
 
-    const savedPortrait = {
-      ...portrait,
-      imageAsset: verifiedAsset,
-    };
+    const firstImage = verifiedImages[0] ?? null;
+    const savedImages = verifiedImages.map((image) => ({
+      ...image,
+      imageAsset: image.imageAsset ?? null,
+    }));
 
     const result = await db.collection("site_settings").updateOne(
       { key: "primary" },
       {
         $set: {
-          "content.about.founder.portrait.imageUrl": savedPortrait.imageUrl,
-          "content.about.founder.portrait.imagePublicId": savedPortrait.imagePublicId,
-          "content.about.founder.portrait.imageAsset": savedPortrait.imageAsset,
-          "content.about.founder.portrait.imageAlt": savedPortrait.imageAlt,
+          "content.about.founder.portrait.images": savedImages,
+          "content.about.founder.portrait.imageUrl": firstImage?.imageUrl ?? null,
+          "content.about.founder.portrait.imagePublicId": firstImage?.imagePublicId ?? null,
+          "content.about.founder.portrait.imageAsset": firstImage?.imageAsset ?? null,
+          "content.about.founder.portrait.imageAlt":
+            firstImage?.imageAlt ?? currentPortrait.imageAlt ?? LEGACY_FOUNDER_ALT,
           updatedAt: new Date(),
         },
       },
@@ -233,7 +265,9 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      data: savedPortrait,
+      data: {
+        images: savedImages,
+      },
       message: "Founder portrait settings were saved.",
     }, {
       headers: { "Cache-Control": "no-store" },
