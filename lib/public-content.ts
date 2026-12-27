@@ -93,7 +93,6 @@ export async function getPublicSiteContent() {
         ...content.about.founder,
         portrait: {
           imageUrl: content.about.founder.portrait.imageUrl,
-          imagePublicId: content.about.founder.portrait.imagePublicId,
           imageAlt: content.about.founder.portrait.imageAlt,
           images: (
             content.about.founder.portrait.images ??
