@@ -1832,7 +1832,9 @@ button { font: inherit; }
 }
 
 .founder-photo-frame img {
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #e9d7c8;
 }
 
 .founder-photo-controls {
