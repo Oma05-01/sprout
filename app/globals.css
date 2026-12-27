@@ -1826,6 +1826,74 @@ button { font: inherit; }
   letter-spacing: 1px;
 }
 
+.founder-photo-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.founder-photo-frame img {
+  object-fit: contain;
+  object-position: center;
+  background: #e9d7c8;
+}
+
+.founder-photo-controls {
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 8px 24px rgb(35 24 18 / 13%);
+  backdrop-filter: blur(12px);
+}
+
+.founder-photo-arrow {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.founder-photo-arrow:hover {
+  background: #f7e8e0;
+  color: var(--sprout-red);
+}
+
+.founder-photo-arrow:focus-visible {
+  outline: 2px solid var(--sprout-red);
+  outline-offset: 2px;
+}
+
+.founder-photo-count {
+  min-width: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.founder-photo-count span {
+  color: #b4a69a;
+}
+
 .founder-copy h2 {
   margin: 30px 0 23px;
   font-family: var(--font-display);

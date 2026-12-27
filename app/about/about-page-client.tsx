@@ -7,6 +7,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Mail,
   MessageCircle,
   Sparkles,
@@ -38,6 +40,14 @@ export function AboutPageClient({ data }: AboutPageClientProps) {
   const visualPrimary = campaignBySlug.get(aboutContent.visualStrip.primary.campaignSlug);
   const visualSecondary = campaignBySlug.get(aboutContent.visualStrip.secondary.campaignSlug);
   const founderPortrait = aboutContent.founder.portrait;
+  const founderPhotos = founderPortrait.images.length > 0
+    ? founderPortrait.images
+    : founderPortrait.imageUrl
+      ? [{
+          imageUrl: founderPortrait.imageUrl,
+          imageAlt: founderPortrait.imageAlt,
+        }]
+      : [];
   const applicationUrl = `mailto:${contact.email}?subject=${encodeURIComponent(
     aboutContent.joinTeam.emailSubject
   )}&body=${encodeURIComponent(
@@ -45,6 +55,62 @@ export function AboutPageClient({ data }: AboutPageClientProps) {
   )}`;
 
   const [showWorkWithUs, setShowWorkWithUs] = useState(true);
+  const [activeFounderPhotoIndex, setActiveFounderPhotoIndex] = useState(0);
+  const [isFounderPortraitHovered, setIsFounderPortraitHovered] = useState(false);
+  const [isFounderPortraitFocused, setIsFounderPortraitFocused] = useState(false);
+  const isFounderPhotoPaused = isFounderPortraitHovered || isFounderPortraitFocused;
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
+
+    updatePreference();
+    mediaQuery.addEventListener("change", updatePreference);
+
+    return () => mediaQuery.removeEventListener("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (
+      founderPhotos.length < 2 ||
+      isFounderPhotoPaused ||
+      prefersReducedMotion
+    ) {
+      return;
+    }
+
+    let timer: number | undefined;
+
+    const stopRotation = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    const startRotation = () => {
+      stopRotation();
+      if (!document.hidden) {
+        timer = window.setInterval(() => {
+          setActiveFounderPhotoIndex((current) => (current + 1) % founderPhotos.length);
+        }, 7000);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopRotation();
+      else startRotation();
+    };
+
+    startRotation();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      stopRotation();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [founderPhotos.length, isFounderPhotoPaused, prefersReducedMotion]);
 
 useEffect(() => {
   const joinSection = document.getElementById("join-team");
@@ -181,18 +247,80 @@ useEffect(() => {
 
               <motion.div
                 className="founder-portrait"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Founder portraits"
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
                 variants={reveal}
+                onMouseEnter={() => setIsFounderPortraitHovered(true)}
+                onMouseLeave={() => setIsFounderPortraitHovered(false)}
+                onFocusCapture={() => setIsFounderPortraitFocused(true)}
+                onBlurCapture={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                    setIsFounderPortraitFocused(false);
+                  }
+                }}
               >
-                {founderPortrait.imageUrl ? (
-                  <Image
-                    src={founderPortrait.imageUrl}
-                    alt={founderPortrait.imageAlt}
-                    fill
-                    sizes="(max-width: 760px) 90vw, 40vw"
-                  />
+                {founderPhotos.length > 0 ? (
+                  <>
+                    <AnimatePresence initial={false} mode="sync">
+                      <motion.div
+                        className="founder-photo-frame"
+                        key={`${activeFounderPhotoIndex % founderPhotos.length}-${founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl}`}
+                        initial={{ opacity: prefersReducedMotion ? 1 : 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: prefersReducedMotion ? 1 : 0 }}
+                        transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: "easeInOut" }}
+                      >
+                        <Image
+                          src={founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl}
+                          alt={founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageAlt}
+                          fill
+                          priority={activeFounderPhotoIndex === 0}
+                          sizes="(max-width: 760px) 90vw, 40vw"
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+
+                    {founderPhotos.length > 1 && (
+                      <div
+                        className="founder-photo-controls"
+                        aria-label="Founder photo gallery controls"
+                      >
+                        <button
+                          type="button"
+                          className="founder-photo-arrow"
+                          aria-label="Show previous founder photo"
+                          onClick={() => {
+                            setActiveFounderPhotoIndex((current) =>
+                              (current - 1 + founderPhotos.length) % founderPhotos.length
+                            );
+                          }}
+                        >
+                          <ChevronLeft size={17} />
+                        </button>
+                        <span className="founder-photo-count" aria-label={`Photo ${(activeFounderPhotoIndex % founderPhotos.length) + 1} of ${founderPhotos.length}`}>
+                          {String((activeFounderPhotoIndex % founderPhotos.length) + 1).padStart(2, "0")}
+                          <span>/</span>
+                          {String(founderPhotos.length).padStart(2, "0")}
+                        </span>
+                        <button
+                          type="button"
+                          className="founder-photo-arrow"
+                          aria-label="Show next founder photo"
+                          onClick={() => {
+                            setActiveFounderPhotoIndex((current) =>
+                              (current + 1) % founderPhotos.length
+                            );
+                          }}
+                        >
+                          <ChevronRight size={17} />
+                        </button>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <>
                     <div className="founder-portrait-inner">

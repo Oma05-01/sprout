@@ -168,3 +168,182 @@
     width: 100%;
   }
 }
+
+
+.galleryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 4px;
+}
+
+.galleryHeader h2 {
+  margin: 0;
+  color: #302a25;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.galleryHeader p {
+  margin: 5px 0 0;
+  color: #81796f;
+  font-size: 10px;
+}
+
+.addButton {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #e3d6c8;
+  border-radius: 8px;
+  background: #fff;
+  color: #3a3530;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.addButton:hover:not(:disabled) {
+  border-color: #ed6949;
+  color: #d95335;
+}
+
+.addButton:disabled,
+.orderActions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.emptyGallery {
+  min-height: 150px;
+  padding: 25px;
+  border: 1px dashed #d8cec1;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fffefa;
+  text-align: center;
+}
+
+.emptyGallery strong {
+  color: #37332f;
+  font-size: 12px;
+}
+
+.emptyGallery span {
+  max-width: 340px;
+  color: #81796f;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.photoList {
+  display: grid;
+  gap: 14px;
+}
+
+.photoCard {
+  display: grid;
+  gap: 15px;
+  padding: 16px;
+  border: 1px solid #e7ded3;
+  border-radius: 10px;
+  background: #fffefa;
+}
+
+.photoCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.photoCardHeader > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.photoCardHeader strong {
+  color: #38322d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.photoCardHeader span {
+  color: #8a8177;
+  font-size: 10px;
+}
+
+.orderActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.orderActions button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid #e6ddd2;
+  border-radius: 6px;
+  background: #fff;
+  color: #62594f;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.orderActions button:hover:not(:disabled) {
+  border-color: #ed6949;
+  color: #d95335;
+}
+
+@media (max-width: 560px) {
+  .galleryHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+
+  .photoCard {
+    padding: 12px;
+  }
+
+  .photoCardHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .orderActions button {
+    flex: 1 1 auto;
+  }
+}
+
+
+.retryButton {
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 0 13px;
+  border: 1px solid #e3d6c8;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #4f463e;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  border-color: #ed6949;
+  color: #d95335;
+}

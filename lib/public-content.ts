@@ -93,8 +93,19 @@ export async function getPublicSiteContent() {
         ...content.about.founder,
         portrait: {
           imageUrl: content.about.founder.portrait.imageUrl,
-          imagePublicId: content.about.founder.portrait.imagePublicId,
           imageAlt: content.about.founder.portrait.imageAlt,
+          images: (
+            content.about.founder.portrait.images ??
+            (content.about.founder.portrait.imageUrl
+              ? [{
+                  imageUrl: content.about.founder.portrait.imageUrl,
+                  imageAlt: content.about.founder.portrait.imageAlt,
+                }]
+              : [])
+          ).map((image) => ({
+            imageUrl: image.imageUrl,
+            imageAlt: image.imageAlt,
+          })),
           fallbackMonogram: content.about.founder.portrait.fallbackMonogram,
           placeholderLabel: content.about.founder.portrait.placeholderLabel,
           note: content.about.founder.portrait.note,

@@ -12,7 +12,7 @@ async function FounderPortraitWithSession() {
   if (!canManage) {
     return (
       <div className={styles.loading}>
-        Founder portrait settings are restricted to owners and administrators.
+        Founder photo settings are restricted to owners and administrators.
       </div>
     );
   }
@@ -26,9 +26,9 @@ export default function FounderPage() {
       <header className={styles.pageHeader}>
         <div>
           <p className={styles.eyebrow}>WEBSITE / 02</p>
-          <h1 className={styles.title}>Founder portrait.</h1>
+          <h1 className={styles.title}>Founder photos.</h1>
           <p className={styles.description}>
-            Manage the portrait displayed in the founder section of the About page.
+            Manage the photos displayed in the founder section of the About page.
           </p>
         </div>
       </header>

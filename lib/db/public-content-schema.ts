@@ -41,6 +41,13 @@ const reasonSchema = z.object({
   description: text,
 }).strict();
 
+export const FounderPortraitImageSchema = z.object({
+  imageUrl: z.string().trim().min(1),
+  imagePublicId: z.string().trim().min(1).max(255).nullable(),
+  imageAsset: FounderMediaAssetSchema.nullable().optional(),
+  imageAlt: z.string().trim().min(1).max(240),
+}).strict();
+
 export const PublicContentSchema = z.object({
   homepage: z.object({
     hero: z.object({
@@ -136,6 +143,7 @@ export const PublicContentSchema = z.object({
         imagePublicId: z.string().nullable(),
         imageAsset: FounderMediaAssetSchema.nullable().optional(),
         imageAlt: text,
+        images: z.array(FounderPortraitImageSchema).max(12).optional(),
         fallbackMonogram: text,
         placeholderLabel: text,
         note: text,
