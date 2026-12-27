@@ -265,10 +265,10 @@ useEffect(() => {
               >
                 {founderPhotos.length > 0 ? (
                   <>
-                    <AnimatePresence initial={false} mode="wait">
+                    <AnimatePresence initial={false} mode="sync">
                       <motion.div
                         className="founder-photo-frame"
-                        key={founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl}
+                        key={`${activeFounderPhotoIndex % founderPhotos.length}-${founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl}`}
                         initial={{ opacity: prefersReducedMotion ? 1 : 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: prefersReducedMotion ? 1 : 0 }}
