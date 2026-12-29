@@ -275,6 +275,15 @@ useEffect(() => {
                         transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: "easeInOut" }}
                       >
                         <Image
+                          className="founder-photo-backdrop"
+                          src={founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl}
+                          alt=""
+                          aria-hidden="true"
+                          fill
+                          sizes="(max-width: 760px) 90vw, 40vw"
+                        />
+                        <Image
+                          className="founder-photo-main"
                           src={founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl}
                           alt={founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageAlt}
                           fill
