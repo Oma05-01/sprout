@@ -1804,7 +1804,7 @@ button { font: inherit; }
   position: relative;
   min-height: 530px;
   overflow: hidden;
-  background: #e9d7c8;
+  background: transparent;
 }
 
 .founder-portrait-inner {
@@ -1852,22 +1852,11 @@ button { font: inherit; }
 .founder-photo-frame {
   position: absolute;
   inset: 0;
-  isolation: isolate;
   overflow: hidden;
-  background: #e9d7c8;
-}
-
-.founder-photo-frame .founder-photo-backdrop {
-  z-index: 0;
-  object-fit: cover;
-  object-position: center;
-  filter: blur(26px) brightness(0.78) saturate(0.85);
-  opacity: 0.82;
-  transform: scale(1.12);
+  background: transparent;
 }
 
 .founder-photo-frame .founder-photo-main {
-  z-index: 1;
   object-fit: contain;
   object-position: center;
   background: transparent;
