@@ -32,6 +32,83 @@ type AboutPageClientProps = {
   data: PublicSiteContent;
 };
 
+function getImageEdgeBackgroundColor(image: HTMLImageElement): string | null {
+  if (!image.complete || !image.naturalWidth || !image.naturalHeight) {
+    return null;
+  }
+
+  try {
+    const maxDimension = 96;
+    const scale = Math.min(
+      1,
+      maxDimension / Math.max(image.naturalWidth, image.naturalHeight)
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return null;
+
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    const edgeSize = Math.max(1, Math.round(Math.min(canvas.width, canvas.height) * 0.07));
+    const buckets = new Map<number, { count: number; red: number; green: number; blue: number }>();
+
+    for (let y = 0; y < canvas.height; y += 2) {
+      for (let x = 0; x < canvas.width; x += 2) {
+        const isEdge =
+          x < edgeSize ||
+          x >= canvas.width - edgeSize ||
+          y < edgeSize ||
+          y >= canvas.height - edgeSize;
+
+        if (!isEdge) continue;
+
+        const offset = (y * canvas.width + x) * 4;
+        const alpha = data[offset + 3];
+        if (alpha < 220) continue;
+
+        const red = data[offset];
+        const green = data[offset + 1];
+        const blue = data[offset + 2];
+        const bucketKey = ((red >> 4) << 8) | ((green >> 4) << 4) | (blue >> 4);
+        const bucket = buckets.get(bucketKey) ?? {
+          count: 0,
+          red: 0,
+          green: 0,
+          blue: 0,
+        };
+
+        bucket.count += 1;
+        bucket.red += red;
+        bucket.green += green;
+        bucket.blue += blue;
+        buckets.set(bucketKey, bucket);
+      }
+    }
+
+    let dominantBucket: { count: number; red: number; green: number; blue: number } | null = null;
+
+    for (const bucket of buckets.values()) {
+      if (!dominantBucket || bucket.count > dominantBucket.count) {
+        dominantBucket = bucket;
+      }
+    }
+
+    if (!dominantBucket) return null;
+
+    const red = Math.round(dominantBucket.red / dominantBucket.count);
+    const green = Math.round(dominantBucket.green / dominantBucket.count);
+    const blue = Math.round(dominantBucket.blue / dominantBucket.count);
+
+    return `rgb(${red}, ${green}, ${blue})`;
+  } catch {
+    return null;
+  }
+}
+
 export function AboutPageClient({ data }: AboutPageClientProps) {
   const { content, siteConfig, contact, social, whatsappUrl, campaigns } = data;
   const aboutContent = content.about;
@@ -56,6 +133,7 @@ export function AboutPageClient({ data }: AboutPageClientProps) {
 
   const [showWorkWithUs, setShowWorkWithUs] = useState(true);
   const [activeFounderPhotoIndex, setActiveFounderPhotoIndex] = useState(0);
+  const [founderPhotoBackgrounds, setFounderPhotoBackgrounds] = useState<Record<string, string>>({});
   const [isFounderPortraitHovered, setIsFounderPortraitHovered] = useState(false);
   const [isFounderPortraitFocused, setIsFounderPortraitFocused] = useState(false);
   const isFounderPhotoPaused = isFounderPortraitHovered || isFounderPortraitFocused;
@@ -269,6 +347,11 @@ useEffect(() => {
                       <motion.div
                         className="founder-photo-frame"
                         key={`${activeFounderPhotoIndex % founderPhotos.length}-${founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl}`}
+                        style={{
+                          backgroundColor:
+                            founderPhotoBackgrounds[founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl] ??
+                            "transparent",
+                        }}
                         initial={{ opacity: prefersReducedMotion ? 1 : 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: prefersReducedMotion ? 1 : 0 }}
@@ -281,6 +364,18 @@ useEffect(() => {
                           fill
                           priority={activeFounderPhotoIndex === 0}
                           sizes="(max-width: 760px) 90vw, 40vw"
+                          onLoad={(event) => {
+                            const imageUrl =
+                              founderPhotos[activeFounderPhotoIndex % founderPhotos.length].imageUrl;
+                            const sampledColor = getImageEdgeBackgroundColor(event.currentTarget);
+
+                            if (sampledColor) {
+                              setFounderPhotoBackgrounds((current) => ({
+                                ...current,
+                                [imageUrl]: sampledColor,
+                              }));
+                            }
+                          }}
                         />
                       </motion.div>
                     </AnimatePresence>
