@@ -1854,6 +1854,7 @@ button { font: inherit; }
   inset: 0;
   overflow: hidden;
   background: transparent;
+  transition: background-color 300ms ease;
 }
 
 .founder-photo-frame .founder-photo-main {
