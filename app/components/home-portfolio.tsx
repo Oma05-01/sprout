@@ -135,7 +135,7 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
                 </div>
                 <div className="portfolio-card-meta">
                   <div>
-                    <span>{campaign.category}</span>
+                    {campaign.category !== "Needs category" && <span>{campaign.category}</span>}
                     <h3>{campaign.title}</h3>
                   </div>
                   <small>{campaign.location}</small>
@@ -234,7 +234,7 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
               )}
               <div className="portfolio-modal-details">
                 <div>
-                  <span>{activeCampaign.category}</span>
+                  {activeCampaign.category !== "Needs category" && <span>{activeCampaign.category}</span>}
                   <h3 id="portfolio-modal-title">{activeCampaign.title}</h3>
                   <p>{activeCampaign.format} · {activeCampaign.location}</p>
                 </div>
