@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { PublicContentSchema } from "./public-content-schema";
 import { BrandMediaAssetSchema, CampaignMediaAssetSchema } from "./media-schema";
-import { CAMPAIGN_CATEGORY_IDS, LEGACY_CAMPAIGN_CATEGORY_IDS } from "../campaign-taxonomy";
+import { CAMPAIGN_CATEGORY_IDS, LEGACY_CAMPAIGN_CATEGORY_IDS, STORED_CAMPAIGN_CATEGORY_IDS } from "../campaign-taxonomy";
 
 const slugSchema = z
   .string()
@@ -40,7 +40,7 @@ export const CampaignSchema = z.object({
   // categoryIds is the current multi-category taxonomy. categoryId remains
   // optional for backward compatibility with records created before the
   // taxonomy migration.
-  categoryIds: z.array(z.enum(campaignCategories)).min(1).max(4).optional(),
+  categoryIds: z.array(z.enum(STORED_CAMPAIGN_CATEGORY_IDS)).max(7).optional(),
   categoryId: z.enum(legacyCampaignCategories).optional(),
   category: z.string().trim().min(1),
   format: z.string().trim().min(1),

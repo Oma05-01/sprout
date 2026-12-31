@@ -22,12 +22,8 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
 
-  const availableCategories = useMemo(
-    () => categories.filter((category) =>
-      category.id === "all" || campaigns.some((campaign) => campaign.categoryIds.includes(category.id as CampaignCategoryId)),
-    ),
-    [categories, campaigns],
-  );
+  // Keep all seven filters visible while folders are being populated.
+  const availableCategories = categories;
 
   const filteredCampaigns = useMemo(
     () => activeCategory === "all"

@@ -13,77 +13,64 @@ if (databaseName !== "sprout_pr") {
 }
 
 const categories = [
-  { id: "all", label: "All work" },
-  { id: "outdoor-media", label: "Outdoor Media" },
-  { id: "transit-fleet", label: "Transit & Fleet" },
-  { id: "street-level", label: "Street-Level Advertising" },
-  { id: "billboards", label: "Billboards" },
+  { id: "all", label: "All Work" },
+  { id: "billboards-campaigns", label: "Billboards Campaigns" },
+  { id: "brt-campaign", label: "BRT Campaign" },
+  { id: "flm-bus", label: "FLM Bus" },
+  { id: "keke", label: "Keke" },
+  { id: "lamp-post", label: "Lamp Post" },
+  { id: "shuttles", label: "Shuttles" },
+  { id: "unilag-electric-bus", label: "Unilag Electric Bus" },
 ];
 
-const categoryLabels = {
-  "outdoor-media": "Outdoor Media",
-  "transit-fleet": "Transit & Fleet",
-  "street-level": "Street-Level Advertising",
-  billboards: "Billboards",
-};
-
-const legacyToCurrent = {
-  billboards: "billboards",
-  transit: "transit-fleet",
-  keke: "street-level",
-  // There is no separate activation category in the new public taxonomy.
-  // These records are placed under street-level provisionally and should be reviewed.
-  activations: "street-level",
-};
+const categoryLabels = Object.fromEntries(
+  categories.filter((category) => category.id !== "all").map(({ id, label }) => [id, label]),
+);
 
 const currentToLegacy = {
-  "outdoor-media": "billboards",
-  "transit-fleet": "transit",
-  "street-level": "keke",
-  billboards: "billboards",
+  "billboards-campaigns": "billboards",
+  "brt-campaign": "transit",
+  "flm-bus": "transit",
+  keke: "keke",
+  "lamp-post": "billboards",
+  shuttles: "transit",
+  "unilag-electric-bus": "transit",
 };
 
 const validCategoryIds = new Set(Object.keys(categoryLabels));
-
-const knownBillboardCampaignSlugs = new Set([
-  "imo-is-nigerias-next-growth-story",
-  "tribargain-outdoor-board-rollout",
-  "symphony-of-praise-worship-spaw-2-0",
-  "billboard-campaign",
-]);
-
-const knownOutdoorOnlySlugs = new Set(["lamp-post-campaign"]);
+const legacyCategoryIds = new Set(["billboards", "transit", "keke", "activations"]);
 
 function uniqueStrings(values) {
   return [...new Set(values.map((value) => String(value ?? "").trim()).filter(Boolean))];
 }
 
 function getCategoryIds(campaign) {
-  const identity = `${campaign.slug ?? ""} ${campaign.title ?? ""}`.toLowerCase();
   const existing = uniqueStrings(Array.isArray(campaign.categoryIds) ? campaign.categoryIds : [])
     .filter((id) => validCategoryIds.has(id));
+  if (existing.length > 0) return existing;
 
-  if (identity.includes("ile-iyan")) {
-    return ["transit-fleet", "street-level"];
-  }
+  const identity = `${campaign.slug ?? ""} ${campaign.title ?? ""}`.toLowerCase();
+  if (identity.includes("ile-iyan")) return ["brt-campaign", "keke"];
 
-  if (knownOutdoorOnlySlugs.has(campaign.slug)) {
-    return ["outdoor-media"];
-  }
+  const searchableText = [
+    campaign.slug,
+    campaign.title,
+    campaign.category,
+    campaign.categoryId,
+    campaign.format,
+    ...(Array.isArray(campaign.formats) ? campaign.formats : []),
+    ...(Array.isArray(campaign.categoryIds) ? campaign.categoryIds : []),
+  ].filter(Boolean).join(" ").toLowerCase();
 
-  if (knownBillboardCampaignSlugs.has(campaign.slug)) {
-    return [...new Set([...existing.filter((id) => id !== "billboards"), "outdoor-media", "billboards"])];
-  }
-
-  if (existing.length > 0) {
-    return existing;
-  }
-
-  if (campaign.categoryId === "billboards") {
-    return ["outdoor-media", "billboards"];
-  }
-
-  return [legacyToCurrent[campaign.categoryId] ?? "outdoor-media"];
+  const inferred = [];
+  if (/\bunilag\b/.test(searchableText) && /\b(electric|bus)\b/.test(searchableText)) inferred.push("unilag-electric-bus");
+  if (/\bbrt\b/.test(searchableText)) inferred.push("brt-campaign");
+  if (/\bflm\b/.test(searchableText)) inferred.push("flm-bus");
+  if (/\bshuttle(s)?\b/.test(searchableText)) inferred.push("shuttles");
+  if (/\bkeke\b|\btricycle(s)?\b/.test(searchableText)) inferred.push("keke");
+  if (/lamp[\s_-]*post/.test(searchableText)) inferred.push("lamp-post");
+  if (/\bbillboard(s)?\b|\boutdoor board(s)?\b/.test(searchableText)) inferred.push("billboards-campaigns");
+  return [...new Set(inferred)];
 }
 
 function buildChanges(campaign) {
@@ -98,16 +85,20 @@ function buildChanges(campaign) {
       ? campaign.locations
       : [campaign.location],
   );
-  // Historical records sometimes used a format label ("Outdoor advertising")
-  // as a location. Keep explicit unknowns out of the locations array.
   const locations = locationCandidates.filter((value) =>
     !["location to be confirmed", "outdoor advertising"].includes(value.toLowerCase()),
   );
 
+  const originalLegacyId = legacyCategoryIds.has(campaign.categoryId)
+    ? campaign.categoryId
+    : "activations";
+
   return {
     categoryIds,
-    categoryId: currentToLegacy[categoryIds[0]],
-    category: categoryIds.map((id) => categoryLabels[id]).join(" · "),
+    categoryId: categoryIds[0] ? currentToLegacy[categoryIds[0]] : originalLegacyId,
+    category: categoryIds.length > 0
+      ? categoryIds.map((id) => categoryLabels[id]).join(" · ")
+      : "Needs category",
     formats,
     format: formats[0] ?? "Advertising",
     locations,
@@ -146,9 +137,7 @@ async function main() {
           title: campaign.title,
           from: current,
           to: changes,
-          provisionalReview: campaign.categoryId === "activations"
-            ? "Legacy activation classification mapped to Street-Level Advertising; review this record."
-            : undefined,
+          needsManualCategory: changes.categoryIds.length === 0,
         });
 
         if (applyChanges) {
@@ -183,6 +172,7 @@ async function main() {
     console.log(`Mode: ${applyChanges ? "APPLY" : "DRY RUN"}`);
     console.log(`Campaigns found: ${campaigns.length}`);
     console.log(`Campaigns needing taxonomy updates: ${changedCampaigns}`);
+    console.log(`Campaigns needing manual category assignment: ${campaignUpdates.filter((update) => update.needsManualCategory).length}`);
     console.log(`Portfolio category settings need update: ${settingsChanged ? "yes" : "no"}`);
 
     for (const update of campaignUpdates) {

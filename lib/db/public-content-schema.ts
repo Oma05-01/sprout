@@ -21,15 +21,19 @@ const serviceFamilySchema = z.object({
 
 const campaignCategorySchema = z.object({
   id: z.enum([
-    // Legacy IDs remain parseable during rollout; public content normalizes
-    // this list to the current category set before rendering.
     "all",
+    "billboards-campaigns",
+    "brt-campaign",
+    "flm-bus",
+    "keke",
+    "lamp-post",
+    "shuttles",
+    "unilag-electric-bus",
     "outdoor-media",
     "transit-fleet",
     "street-level",
     "billboards",
     "transit",
-    "keke",
     "activations",
   ]),
   label: text,

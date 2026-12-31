@@ -107,7 +107,7 @@ const categoryLabels = CAMPAIGN_CATEGORY_LABELS;
 const emptyDraft: CampaignDraft = {
   slug: "",
   title: "",
-  categoryIds: ["outdoor-media"],
+  categoryIds: [],
   formatsText: "",
   locationsText: "",
   imageUrl: "",
@@ -751,7 +751,7 @@ export default function CampaignManager({
               <div className={`${styles.fullWidthField} ${styles.taxonomyField}`}>
                 <div className={styles.taxonomyHeading}>
                   <span>Portfolio categories</span>
-                  <small>Choose every category where this campaign should appear. The campaign will still appear only once in the project count.</small>
+                  <small>Select the advertising placement types that apply. A campaign can appear in more than one filter without being duplicated in All Work.</small>
                 </div>
                 <div className={styles.categoryOptions}>
                   {CAMPAIGN_CATEGORY_OPTIONS.map((category) => {
@@ -784,10 +784,10 @@ export default function CampaignManager({
                   rows={3}
                   value={draft.formatsText}
                   onChange={(event) => updateDraft("formatsText", event.target.value)}
-                  placeholder={"BRT bus advertising\nKeke/tricycle advertising"}
+                  placeholder={"Billboard placement\nBRT bus branding\nKeke advertising"}
                   required
                 />
-                <small>Enter one format per line. For example, static billboard, wall mount or shuttle bus advertising.</small>
+                <small>Enter the specific execution or placement shown in the photos. For example, static billboard, BRT bus branding or lamp-post banners.</small>
               </label>
 
               <label className={styles.field}>

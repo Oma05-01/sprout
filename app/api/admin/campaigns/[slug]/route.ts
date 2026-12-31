@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { getDb } from "../../../../../lib/mongodb";
-import { CampaignSchema } from "../../../../../lib/db/schemas";
+import { CampaignSchema, campaignCategories } from "../../../../../lib/db/schemas";
 import { invalidatePublicContent } from "../../../../../lib/invalidate-public-content";
 import {
   authorizeCampaignRequest,
@@ -18,7 +19,9 @@ const CampaignUpdateSchema = CampaignSchema.omit({
   slug: true,
   createdAt: true,
   updatedAt: true,
-}).partial().strict();
+}).partial().extend({
+  categoryIds: z.array(z.enum(campaignCategories)).min(1).max(7).optional(),
+}).strict();
 
 type RouteContext = {
   params: Promise<{ slug: string }>;

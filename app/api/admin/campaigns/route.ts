@@ -24,7 +24,7 @@ const CampaignWriteSchema = CampaignSchema.omit({
   createdAt: true,
   updatedAt: true,
 }).extend({
-  categoryIds: z.array(z.enum(campaignCategories)).min(1).max(3),
+  categoryIds: z.array(z.enum(campaignCategories)).min(1).max(7),
 }).strict();
 
 function escapeRegex(value: string) {
