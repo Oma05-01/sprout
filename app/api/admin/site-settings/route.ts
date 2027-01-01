@@ -20,6 +20,34 @@ const HeroMediaInputSchema = z.object({
   label: z.string().trim().min(1).max(80),
 }).strict();
 
+// Read only the fields this page manages. Other public content sections have
+// legacy and evolving shapes, so they should not block settings management.
+const StoredHeroMediaSchema = z.object({
+  campaignSlug: z.string().trim().min(1).optional(),
+  imageUrl: z.string().trim().url().nullable().optional(),
+  imagePublicId: z.string().trim().min(1).max(255).nullable().optional(),
+  imageAsset: SiteMediaAssetSchema.nullable().optional(),
+  imageAlt: z.string().trim().min(1),
+  label: z.string().trim().min(1),
+}).passthrough();
+
+const StoredSiteSettingsSchema = z.object({
+  key: z.literal("primary"),
+  site: SiteSettingsSchema.shape.site,
+  contact: SiteSettingsSchema.shape.contact,
+  social: SiteSettingsSchema.shape.social,
+  content: z.object({
+    homepage: z.object({
+      hero: z.object({
+        media: z.object({
+          primary: StoredHeroMediaSchema,
+          secondary: StoredHeroMediaSchema,
+        }).passthrough(),
+      }).passthrough(),
+    }).passthrough(),
+  }).passthrough().optional(),
+}).passthrough();
+
 const SiteSettingsUpdateSchema = z.object({
   site: z.object({
     name: z.string().trim().min(1).max(120),
@@ -250,7 +278,7 @@ export async function GET(request: Request) {
       return errorResponse("Primary website settings were not found.", 404);
     }
 
-    const settings = SiteSettingsSchema.parse(settingsRecord);
+    const settings = StoredSiteSettingsSchema.parse(settingsRecord);
     if (!settings.content) {
       return errorResponse(
         "Website content has not been configured. Run the public-content migration first.",
@@ -281,7 +309,7 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error(
       "Website settings retrieval failed:",
-      error instanceof Error ? error.name : "Unknown error",
+      error instanceof Error ? error.message : error,
     );
     return errorResponse("Unable to retrieve website settings.", 500);
   }
@@ -396,7 +424,7 @@ export async function PATCH(request: Request) {
 
     console.error(
       "Website settings update failed:",
-      error instanceof Error ? error.name : "Unknown error",
+      error instanceof Error ? error.message : error,
     );
     return errorResponse("Unable to save website settings.", 500);
   }
