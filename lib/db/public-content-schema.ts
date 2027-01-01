@@ -12,7 +12,7 @@ const campaignSlugReference = z.object({
 }).strict();
 
 const homepageHeroMediaSchema = z.object({
-  campaignSlug: text.optional(),
+  campaignSlug: text.nullable().optional(),
   imageUrl: z.string().trim().url().nullable().optional(),
   imagePublicId: z.string().trim().min(1).max(255).nullable().optional(),
   imageAsset: SiteMediaAssetSchema.nullable().optional(),

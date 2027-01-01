@@ -23,7 +23,7 @@ const HeroMediaInputSchema = z.object({
 // Read only the fields this page manages. Other public content sections have
 // legacy and evolving shapes, so they should not block settings management.
 const StoredHeroMediaSchema = z.object({
-  campaignSlug: z.string().trim().min(1).optional(),
+  campaignSlug: z.string().trim().min(1).nullable().optional(),
   imageUrl: z.string().trim().url().nullable().optional(),
   imagePublicId: z.string().trim().min(1).max(255).nullable().optional(),
   imageAsset: SiteMediaAssetSchema.nullable().optional(),
@@ -72,7 +72,7 @@ const SiteSettingsUpdateSchema = z.object({
 }).strict();
 
 type HeroMediaReference = {
-  campaignSlug?: string;
+  campaignSlug?: string | null;
   imageUrl?: string | null;
   imagePublicId?: string | null;
   imageAsset?: z.infer<typeof SiteMediaAssetSchema> | null;
