@@ -22,8 +22,14 @@ export function HomePortfolio({ campaigns, categories }: HomePortfolioProps) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [visibleCount, setVisibleCount] = useState(6);
 
-  // Keep all seven filters visible while folders are being populated.
-  const availableCategories = categories;
+  // Show a placement filter only when a published campaign with a cover image
+  // is assigned to it. Keep All Work available even when the portfolio is empty.
+  const availableCategories = categories.filter((category) =>
+    category.id === "all" || campaigns.some((campaign) =>
+      Boolean(campaign.imageUrl?.trim()) &&
+      campaign.categoryIds.includes(category.id as CampaignCategoryId),
+    ),
+  );
 
   const filteredCampaigns = useMemo(
     () => activeCategory === "all"
