@@ -38,8 +38,14 @@ export function HomePageClient({ data }: HomePageClientProps) {
   const publicBrands = brands;
   const campaignCategories = homepage.portfolio.categories;
   const campaignBySlug = new Map(campaigns.map((campaign) => [campaign.slug, campaign] as const));
-  const heroPrimaryCampaign = campaignBySlug.get(hero.media.primary.campaignSlug);
-  const heroSecondaryCampaign = campaignBySlug.get(hero.media.secondary.campaignSlug);
+  const heroPrimaryCampaign = hero.media.primary.campaignSlug
+    ? campaignBySlug.get(hero.media.primary.campaignSlug)
+    : undefined;
+  const heroSecondaryCampaign = hero.media.secondary.campaignSlug
+    ? campaignBySlug.get(hero.media.secondary.campaignSlug)
+    : undefined;
+  const heroPrimaryImage = hero.media.primary.imageUrl ?? heroPrimaryCampaign?.imageUrl;
+  const heroSecondaryImage = hero.media.secondary.imageUrl ?? heroSecondaryCampaign?.imageUrl;
 
   return (
     <>
@@ -127,9 +133,9 @@ export function HomePageClient({ data }: HomePageClientProps) {
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 transition={{ duration: 0.8, delay: 0.18 }}
               >
-                {heroPrimaryCampaign ? (
+                {heroPrimaryImage ? (
                   <Image
-                    src={heroPrimaryCampaign.imageUrl}
+                    src={heroPrimaryImage}
                     alt={hero.media.primary.imageAlt}
                     fill
                     priority
@@ -150,9 +156,9 @@ export function HomePageClient({ data }: HomePageClientProps) {
                 animate={{ opacity: 1, x: 0, y: 0, rotate: 6 }}
                 transition={{ duration: 0.7, delay: 0.42 }}
               >
-                {heroSecondaryCampaign ? (
+                {heroSecondaryImage ? (
                   <Image
-                    src={heroSecondaryCampaign.imageUrl}
+                    src={heroSecondaryImage}
                     alt={hero.media.secondary.imageAlt}
                     fill
                     sizes="(max-width: 900px) 42vw, 18vw"

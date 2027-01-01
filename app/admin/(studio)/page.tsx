@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import styles from "../admin.module.css";
 
 export default function AdminDashboardPage() {
@@ -38,10 +39,11 @@ export default function AdminDashboardPage() {
           <span className={styles.moduleIndex}>CONFIGURATION</span>
           <h2>Website settings</h2>
           <p>
-            Manage Sprout&apos;s contact information, social links and
-            public website content.
+            Manage Sprout&apos;s contact information, social links, site identity
+            and homepage imagery.
           </p>
-          <span className={styles.moduleStatus}>PLANNED</span>
+          <Link href="/admin/settings">Open website settings</Link>
+          <span className={styles.moduleStatus}>AVAILABLE</span>
         </article>
       </div>
 

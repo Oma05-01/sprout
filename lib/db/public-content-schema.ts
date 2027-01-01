@@ -1,12 +1,21 @@
 
 import { z } from "zod";
-import { FounderMediaAssetSchema } from "./media-schema";
+import { FounderMediaAssetSchema, SiteMediaAssetSchema } from "./media-schema";
 
 const text = z.string().trim().min(1);
 const textList = z.array(text).min(1);
 
 const campaignSlugReference = z.object({
   campaignSlug: text,
+  imageAlt: text,
+  label: text,
+}).strict();
+
+const homepageHeroMediaSchema = z.object({
+  campaignSlug: text.optional(),
+  imageUrl: z.string().trim().url().nullable().optional(),
+  imagePublicId: z.string().trim().min(1).max(255).nullable().optional(),
+  imageAsset: SiteMediaAssetSchema.nullable().optional(),
   imageAlt: text,
   label: text,
 }).strict();
@@ -64,8 +73,8 @@ export const PublicContentSchema = z.object({
       footnote: text,
 
       media: z.object({
-        primary: campaignSlugReference,
-        secondary: campaignSlugReference,
+        primary: homepageHeroMediaSchema,
+        secondary: homepageHeroMediaSchema,
         stickerLines: z.tuple([text, text, text]),
         indexCurrent: text,
         indexTotal: text,

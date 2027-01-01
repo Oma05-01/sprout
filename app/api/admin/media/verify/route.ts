@@ -5,7 +5,7 @@ import { getAdminSession } from "../../../../../lib/admin-session";
 import { getVerifiedCloudinaryAsset, CloudinaryMediaVerificationError } from "../../../../../lib/verify-cloudinary-asset";
 
 const VerifyRequestSchema = z.object({
-  purpose: z.enum(["campaign", "brand", "founder"]),
+  purpose: z.enum(["campaign", "brand", "founder", "site"]),
   publicId: z
     .string()
     .min(1)
@@ -29,7 +29,7 @@ function canManagePurpose(roleValue: unknown, purpose: string) {
     (role) => role === "owner" || role === "admin",
   );
 
-  if (purpose === "founder") return privileged;
+  if (purpose === "founder" || purpose === "site") return privileged;
 
   return roles.some(
     (role) =>

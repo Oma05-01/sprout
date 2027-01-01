@@ -7,7 +7,7 @@ import { getCloudinaryConfig } from "../../../../../lib/cloudinary";
 import { MEDIA_POLICIES } from "../../../../../lib/media-constants";
 
 const SignatureRequestSchema = z.object({
-  purpose: z.enum(["campaign", "brand", "founder"]),
+  purpose: z.enum(["campaign", "brand", "founder", "site"]),
   contentType: z.string().min(1).max(100),
   sizeBytes: z.number().int().positive(),
 }).strict();
@@ -28,7 +28,7 @@ function canUploadForPurpose(roleValue: unknown, purpose: string) {
     (role) => role === "owner" || role === "admin",
   );
 
-  if (purpose === "founder") {
+  if (purpose === "founder" || purpose === "site") {
     return isOwnerOrAdmin;
   }
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const mediaPurposes = ["campaign", "brand", "founder"] as const;
+export const mediaPurposes = ["campaign", "brand", "founder", "site"] as const;
 
 export const CloudinaryMediaAssetSchema = z.object({
   publicId: z.string().trim().min(1).max(255),
@@ -29,4 +29,8 @@ export const BrandMediaAssetSchema = CloudinaryMediaAssetSchema.extend({
 
 export const FounderMediaAssetSchema = CloudinaryMediaAssetSchema.extend({
   purpose: z.literal("founder"),
+});
+
+export const SiteMediaAssetSchema = CloudinaryMediaAssetSchema.extend({
+  purpose: z.literal("site"),
 });

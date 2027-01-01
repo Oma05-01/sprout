@@ -14,7 +14,7 @@ import {
 
 import styles from "./media-uploader.module.css";
 
-type UploadablePurpose = Extract<MediaPurpose, "campaign" | "brand" | "founder">;
+type UploadablePurpose = Extract<MediaPurpose, "campaign" | "brand" | "founder" | "site">;
 
 type MediaUploaderProps<Purpose extends UploadablePurpose> = {
   purpose: Purpose;

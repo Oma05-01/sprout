@@ -87,6 +87,27 @@ export async function getPublicSiteContent() {
   // Keep upload-only Cloudinary metadata in MongoDB and the admin API, not in public page props.
   const publicContent = {
     ...content,
+    homepage: {
+      ...content.homepage,
+      hero: {
+        ...content.homepage.hero,
+        media: {
+          ...content.homepage.hero.media,
+          primary: {
+            campaignSlug: content.homepage.hero.media.primary.campaignSlug,
+            imageUrl: content.homepage.hero.media.primary.imageUrl ?? null,
+            imageAlt: content.homepage.hero.media.primary.imageAlt,
+            label: content.homepage.hero.media.primary.label,
+          },
+          secondary: {
+            campaignSlug: content.homepage.hero.media.secondary.campaignSlug,
+            imageUrl: content.homepage.hero.media.secondary.imageUrl ?? null,
+            imageAlt: content.homepage.hero.media.secondary.imageAlt,
+            label: content.homepage.hero.media.secondary.label,
+          },
+        },
+      },
+    },
     about: {
       ...content.about,
       founder: {
