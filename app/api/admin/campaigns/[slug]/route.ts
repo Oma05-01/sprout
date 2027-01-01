@@ -234,26 +234,13 @@ export async function DELETE(request: Request, context: RouteContext) {
     const db = await getDb();
     const collection = db.collection("campaigns");
 
-    // Permanent deletion is deliberately restricted to archived campaigns.
-    const result = await collection.deleteOne({
-      slug,
-      status: "archived",
-    });
+    // Permanent deletion is available to owners/admins from any status.
+    // The Cloudinary image assets are intentionally retained; only this
+    // campaign record and its references to those assets are removed.
+    const result = await collection.deleteOne({ slug });
 
     if (result.deletedCount === 0) {
-      const exists = await collection.findOne(
-        { slug },
-        { projection: { _id: 0, status: 1 } },
-      );
-
-      if (!exists) {
-        return errorResponse("Campaign not found.", 404);
-      }
-
-      return errorResponse(
-        "Archive this campaign before permanently deleting it.",
-        409,
-      );
+      return errorResponse("Campaign not found.", 404);
     }
 
     invalidatePublicContent();

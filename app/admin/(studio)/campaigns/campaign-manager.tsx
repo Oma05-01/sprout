@@ -195,7 +195,7 @@ function getConfirmationCopy(action: ConfirmAction, campaign: Campaign) {
       return {
         eyebrow: "PERMANENT DELETION",
         title: "Delete this campaign permanently?",
-        description: `"${campaign.title}" will be permanently removed from the database. This cannot be undone.`,
+        description: `"${campaign.title}" will be permanently removed from Sprout${campaign.status === "published" ? " and disappear from the public portfolio immediately" : ""}. This cannot be undone. Its uploaded images will remain in Cloudinary and will not be deleted.` ,
         confirmLabel: "Delete permanently",
         tone: "danger",
       };
@@ -1186,7 +1186,7 @@ export default function CampaignManager({
                     </button>
                   )}
 
-                  {canDelete && campaign.status === "archived" && (
+                  {canDelete && (
                     <button
                       className={styles.dangerButton}
                       type="button"
