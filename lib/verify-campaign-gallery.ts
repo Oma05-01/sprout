@@ -9,6 +9,7 @@ import {
 /**
  * Re-fetches every gallery item from Cloudinary before it is persisted.
  * Public URLs and IDs submitted by the browser are never trusted on their own.
+ * Verification is batched to avoid opening too many Cloudinary requests at once.
  */
 export async function verifyCampaignGalleryAssets(
   gallery: CampaignGalleryImage[] | undefined,
@@ -27,29 +28,39 @@ export async function verifyCampaignGalleryAssets(
     seenPublicIds.add(image.imagePublicId);
   }
 
-  return Promise.all(
-    gallery.map(async (image) => {
-      const verifiedAsset = await getVerifiedCloudinaryAsset(
-        "campaign",
-        image.imagePublicId,
-      );
+  const verifiedImages: CampaignGalleryImage[] = [];
+  const verificationBatchSize = 5;
 
-      if (
-        image.imageUrl !== verifiedAsset.secureUrl ||
-        image.imagePublicId !== verifiedAsset.publicId
-      ) {
-        throw new CloudinaryMediaVerificationError(
-          "A supporting image does not match its verified Cloudinary asset.",
-          400,
+  for (let index = 0; index < gallery.length; index += verificationBatchSize) {
+    const batch = gallery.slice(index, index + verificationBatchSize);
+    const verifiedBatch = await Promise.all(
+      batch.map(async (image) => {
+        const verifiedAsset = await getVerifiedCloudinaryAsset(
+          "campaign",
+          image.imagePublicId,
         );
-      }
 
-      return {
-        ...image,
-        imageUrl: verifiedAsset.secureUrl,
-        imagePublicId: verifiedAsset.publicId,
-        imageAsset: verifiedAsset,
-      };
-    }),
-  );
+        if (
+          image.imageUrl !== verifiedAsset.secureUrl ||
+          image.imagePublicId !== verifiedAsset.publicId
+        ) {
+          throw new CloudinaryMediaVerificationError(
+            "A supporting image does not match its verified Cloudinary asset.",
+            400,
+          );
+        }
+
+        return {
+          ...image,
+          imageUrl: verifiedAsset.secureUrl,
+          imagePublicId: verifiedAsset.publicId,
+          imageAsset: verifiedAsset,
+        };
+      }),
+    );
+
+    verifiedImages.push(...verifiedBatch);
+  }
+
+  return verifiedImages;
 }

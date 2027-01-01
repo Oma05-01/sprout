@@ -1021,3 +1021,139 @@
     min-height: 170px;
   }
 }
+
+
+.folderUploadPanel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e8ded2;
+  border-radius: 10px;
+  background: #fbf7f1;
+}
+
+.folderUploadCopy strong {
+  display: block;
+  color: #37332f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.folderUploadCopy p {
+  margin: 5px 0 0;
+  color: #81796f;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.folderUploadActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.folderUploadButton,
+.folderUploadSecondary {
+  min-height: 37px;
+  padding: 0 14px;
+  border: 1px solid #d9cfc3;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #37332f;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.folderUploadButton {
+  border-color: #d95e3c;
+  background: #d95e3c;
+  color: #fff;
+}
+
+.folderUploadButton:hover:not(:disabled) {
+  border-color: #b94a30;
+  background: #b94a30;
+}
+
+.folderUploadSecondary:hover:not(:disabled) {
+  border-color: #edb39f;
+  background: #fff4ef;
+}
+
+.folderUploadButton:disabled,
+.folderUploadSecondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hiddenFolderInput {
+  display: none;
+}
+
+.folderUploadProgress {
+  display: grid;
+  gap: 8px;
+}
+
+.folderUploadProgressHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: #736b62;
+  font-size: 10px;
+}
+
+.folderUploadProgressHeading span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderUploadProgressHeading strong {
+  flex: 0 0 auto;
+  color: #37332f;
+  font-variant-numeric: tabular-nums;
+}
+
+.folderUploadProgressTrack {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9e1d8;
+}
+
+.folderUploadProgressTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ed6949;
+  transition: width 120ms ease;
+}
+
+.folderUploadError,
+.folderUploadSummary {
+  margin: 0;
+  color: #a4372c;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.folderUploadSummary {
+  color: #32744d;
+}
+
+.folderUploadSummary p {
+  margin: 0;
+}
+
+.folderUploadSummary ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #a4372c;
+}

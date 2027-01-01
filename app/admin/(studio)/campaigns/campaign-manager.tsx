@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import styles from "./campaigns.module.css";
 import { MediaUploader } from "../../components/media-uploader";
+import { CampaignFolderUploader, type UploadedCampaignPhoto } from "./campaign-folder-uploader";
 import type { CloudinaryMediaAsset } from "../../../../lib/db/media-schema";
 import {
   CAMPAIGN_CATEGORY_LABELS,
@@ -103,6 +104,13 @@ interface Confirmation {
 }
 
 const categoryLabels = CAMPAIGN_CATEGORY_LABELS;
+const MAX_CAMPAIGN_GALLERY_IMAGES = 100;
+
+function getPhotoFileLabel(fileName: string) {
+  const extensionIndex = fileName.lastIndexOf(".");
+  const baseName = extensionIndex > 0 ? fileName.slice(0, extensionIndex) : fileName;
+  return baseName.replaceAll("_", " ").replaceAll("-", " ").trim();
+}
 
 const emptyDraft: CampaignDraft = {
   slug: "",
@@ -343,8 +351,8 @@ export default function CampaignManager({
       setFormError("That image has already been added to this campaign.");
       return;
     }
-    if (draft.gallery.length >= 12) {
-      setFormError("A campaign can have up to 12 supporting images.");
+    if (draft.gallery.length >= MAX_CAMPAIGN_GALLERY_IMAGES) {
+      setFormError(`A campaign can have up to ${MAX_CAMPAIGN_GALLERY_IMAGES} supporting images.`);
       return;
     }
 
@@ -362,6 +370,50 @@ export default function CampaignManager({
         },
       ],
     }));
+  }
+
+  function addBulkGalleryImages(photos: UploadedCampaignPhoto[]) {
+    if (photos.length === 0) return;
+
+    setFormError("");
+    setDraft((current) => {
+      let supportingPhotos = photos;
+      const coverUpdate: Partial<CampaignDraft> = {};
+
+      // When a new campaign has no cover yet, use the first alphabetically
+      // sorted folder photo as its cover and add the remaining photos to the gallery.
+      if (!current.imageUrl && supportingPhotos.length > 0) {
+        const [coverPhoto, ...remainingPhotos] = supportingPhotos;
+        supportingPhotos = remainingPhotos;
+        const fileLabel = getPhotoFileLabel(coverPhoto.fileName);
+        coverUpdate.imageUrl = coverPhoto.asset.secureUrl;
+        coverUpdate.imagePublicId = coverPhoto.asset.publicId;
+        coverUpdate.imageAsset = coverPhoto.asset;
+        coverUpdate.imageAlt = `${current.title.trim() || "Campaign"} — ${fileLabel || "cover photograph"}`.slice(0, 300);
+      }
+
+      const existingIds = new Set(current.gallery.map((image) => image.imagePublicId));
+      const additions = supportingPhotos
+        .filter((photo) => !existingIds.has(photo.asset.publicId))
+        .slice(0, Math.max(0, MAX_CAMPAIGN_GALLERY_IMAGES - current.gallery.length))
+        .map((photo, index) => {
+          const fileLabel = getPhotoFileLabel(photo.fileName);
+
+          return {
+            imageUrl: photo.asset.secureUrl,
+            imagePublicId: photo.asset.publicId,
+            imageAsset: photo.asset,
+            imageAlt: `${current.title.trim() || "Campaign"} — ${fileLabel || `photograph ${current.gallery.length + index + 2}`}`.slice(0, 300),
+            caption: "",
+          };
+        });
+
+      return {
+        ...current,
+        ...coverUpdate,
+        gallery: [...current.gallery, ...additions],
+      };
+    });
   }
 
   function updateGalleryImage(
@@ -834,12 +886,19 @@ export default function CampaignManager({
                   <div>
                     <h3>Supporting images</h3>
                     <p>
-                      Add up to 12 additional photographs for this campaign. They
-                      appear in the public campaign preview alongside the cover image.
+                      Upload a whole folder or select several photos together. Campaigns support one cover image and up to {MAX_CAMPAIGN_GALLERY_IMAGES} supporting images.
                     </p>
                   </div>
-                  <span>{draft.gallery.length}/12</span>
+                  <span>{draft.gallery.length}/{MAX_CAMPAIGN_GALLERY_IMAGES}</span>
                 </div>
+
+                <CampaignFolderUploader
+                  remainingPhotoSlots={MAX_CAMPAIGN_GALLERY_IMAGES - draft.gallery.length + (draft.imageUrl ? 0 : 1)}
+                  hasCoverImage={Boolean(draft.imageUrl)}
+                  disabled={isSubmitting || isMediaUploading}
+                  onUploaded={addBulkGalleryImages}
+                  onUploadingChange={setIsMediaUploading}
+                />
 
                 <MediaUploader
                   purpose="campaign"
@@ -850,7 +909,7 @@ export default function CampaignManager({
                   alt="Supporting campaign photograph"
                   aspect="landscape"
                   onChange={addGalleryImage}
-                  disabled={isSubmitting || isMediaUploading || draft.gallery.length >= 12}
+                  disabled={isSubmitting || isMediaUploading || draft.gallery.length >= MAX_CAMPAIGN_GALLERY_IMAGES}
                   canRemove={false}
                   onUploadingChange={setIsMediaUploading}
                 />

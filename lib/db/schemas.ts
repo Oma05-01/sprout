@@ -52,7 +52,7 @@ export const CampaignSchema = z.object({
   imageAsset: CampaignMediaAssetSchema.nullable().optional(),
   imageAlt: z.string().trim().min(1),
   // Optional for compatibility with campaigns created before galleries existed.
-  gallery: z.array(CampaignGalleryImageSchema).max(12).optional(),
+  gallery: z.array(CampaignGalleryImageSchema).max(100).optional(),
   layout: z.enum(["standard", "wide"]),
   displayOrder: z.number().int().nonnegative(),
   status: z.enum(campaignStatuses),
